@@ -1,0 +1,1 @@
+#estructura de cada colección, enums, índices y validación.
