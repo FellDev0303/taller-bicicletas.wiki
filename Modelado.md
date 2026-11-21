@@ -1,0 +1,1 @@
+#diagrama de Hackolade, decisiones embebido vs. referenciado, relaciones y cardinalidades.
