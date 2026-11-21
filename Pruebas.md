@@ -1,0 +1,1 @@
+#capturas de Postman y qué valida cada caso.
