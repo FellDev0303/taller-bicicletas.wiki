@@ -1,0 +1,1 @@
+#las consultas y agregaciones usadas, con su explicación.
