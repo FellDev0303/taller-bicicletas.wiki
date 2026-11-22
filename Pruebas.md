@@ -1,5 +1,5 @@
 Pruebas de la coleccion Usuarios: 
-### Prueba 1: Crear usuario válido
+### Prueba 1: Crear usuario válido \n
 **Qué valida:** el registro de un usuario con todos sus datos y que quede guardado en MongoDB.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
