@@ -55,3 +55,21 @@ Pruebas de la coleccion Usuarios:
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/46c62ff1-e56d-4524-b459-90c7fe5ac50f" />
 
 **Estado:** ✅
+
+### Prueba 5: Crear usuario con correo mal formado
+**Qué valida:** que el sistema rechace un correo que no tiene formato válido, antes de guardarlo.
+**Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
+**Body:**
+{
+  "nombreCompleto": "Carlos Gómez",
+  "documento": "112",
+  "correo": "esto-no-es-correo",
+  "telefono": "3109876543",
+  "rol": "cliente",
+  "direccion": "Carrera 10 # 20-30"
+}
+**Resultado esperado:** 400 Bad Request, con un detalle que indica que el correo no tiene un formato válido. El usuario no se guarda.
+**Resultado obtenido:** 400 Bad Request. 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/db9c23a5-c55c-4830-a6c6-843d67b8b628" />
+**Estado:** ✅
+
