@@ -147,3 +147,5 @@ Pruebas de la coleccion Usuarios:
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/bebe95fc-b338-4f7a-9676-e7bd9bc4123e" />
 
 **Estado:** ✅
+
+Pruebas de la coleccion Bicicletas:
