@@ -39,3 +39,19 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
+### Prueba 4: Crear usuario sin correo
+**Qué valida:** que el sistema rechace un usuario al que le falta un dato obligatorio, antes de guardarlo.
+**Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
+**Body:**
+{
+  "nombreCompleto": "Carlos Gómez",
+  "documento": "111",
+  "telefono": "3109876543",
+  "rol": "cliente",
+  "direccion": "Carrera 10 # 20-30"
+}
+**Resultado esperado:** 400 Bad Request, con un detalle que indica que el correo es obligatorio. El usuario no se guarda.
+**Resultado obtenido:** 400 Bad Request. 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/46c62ff1-e56d-4524-b459-90c7fe5ac50f" />
+
+**Estado:** ✅
