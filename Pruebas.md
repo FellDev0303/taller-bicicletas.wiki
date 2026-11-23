@@ -37,7 +37,8 @@ Pruebas de la coleccion Usuarios:
 **Body:** ninguno
 **Resultado esperado:** 200 OK y los datos del usuario cuyo id se envió.
 **Resultado obtenido:** 200 OK. 
-<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/ee91fc6e-87b9-4434-87cd-d69d02c580ca" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7abcb53d-1f44-4f41-a3bf-cfc74b97655b" />
+
 
 **Estado:** ✅
 
