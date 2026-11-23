@@ -13,9 +13,10 @@ Pruebas de la coleccion Usuarios:
 }
 **Resultado esperado:** 201 Created y el usuario con un `id` generado por MongoDB.
 **Resultado obtenido:** 201 Created. 
-<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/43045df4-d179-4656-a96f-dae901c8fc0d" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7e113a55-16d9-4524-ab5a-8241e9539e06" />
 
-<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/68b950f2-b7c2-4c6d-93b0-c3ad691efbd3" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/dd7b6dfe-4580-4355-ad40-96d8a69885c0" />
+
 
 **Estado:** ✅
 
