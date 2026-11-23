@@ -1230,7 +1230,8 @@ Pruebas de la coleccion Usuarios:
 ```
 **Resultado esperado:** 409 Conflict, con un mensaje que indica que no se puede pasar a pendiente de autorización sin hallazgos registrados en el diagnóstico.
 **Resultado obtenido:** 409 Conflict
-<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/3b92a4ec-f150-4756-8116-64d169482bc4" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/fb627870-f144-40d7-9079-40261228dd59" />
+
 
 **Estado:** ✅
 
