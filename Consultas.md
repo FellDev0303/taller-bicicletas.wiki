@@ -1,4 +1,4 @@
-#las consultas y agregaciones usadas, con su explicación.
+### Consultas de la colección Usuarios:
 
 1. Conteo de usuarios por rol ($group + $sort)
 Sirve para saber rápidamente cuántos cliente, tecnico y coordinador hay registrados en el sistema.
@@ -40,3 +40,209 @@ Sirve para filtrar únicamente a los usuarios con rol cliente y devolver solo lo
   }
 ]
 ```
+### Consultas de la coleccion Biciletas:
+
+1.Conteo de bicicletas por tipo y marca ($group + $sort)
+Te permite ver rápidamente cuál es el tipo de bicicleta (urbana, ruta, montana, electrica) y la marca que más ingresa al taller.
+Agregamos un $project al final para sacar tipo y marca de _id y no dejar ningún objeto anidado.
+```json
+[
+  {
+    $group: {
+      _id: {
+        tipo: "$tipo",
+        marca: "$marca"
+      },
+      totalBicicletas: {
+        $sum: 1
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      tipo: "$_id.tipo",
+      marca: "$_id.marca",
+      totalBicicletas: 1
+    }
+  },
+  {
+    $sort: {
+      totalBicicletas: -1
+    }
+  }
+]
+```
+
+2.Bicicletas con su propietario ($lookup + $unwind + $project)
+Cruza cada bicicleta con la colección usuarios usando el propietarioId para mostrar quién es el dueño sin tener que buscar el ID manualmente.
+Con $addFields convertimos el propietarioId (String) a ObjectId temporalmente, hacemos el cruce y proyectamos solo campos planos.
+```json
+[
+  {
+    $addFields: {
+      propietarioObjId: {
+        $toObjectId: "$propietarioId"
+      }
+    }
+  },
+  {
+    $lookup: {
+      from: "usuarios",
+      localField: "propietarioObjId",
+      foreignField: "_id",
+      as: "propietario"
+    }
+  },
+  {
+    $unwind: {
+      path: "$propietario",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      marca: 1,
+      modelo: 1,
+      tipo: 1,
+      numeroSerie: 1,
+      nombreDueno: "$propietario.nombreCompleto",
+      telefonoDueno: "$propietario.telefono"
+    }
+  }
+]
+```
+
+
+### Consultas de la colección Servicios: 
+
+1.Resumen de precios y duración promedio por categoría
+Agrupa los servicios por categoria, calcula cuántos hay, el precio promedio y la duración estimada promedio, dejando todo plano.
+```json
+[
+  {
+    $group: {
+      _id: "$categoria",
+      totalServicios: {
+        $sum: 1
+      },
+      precioPromedio: {
+        $avg: "$precioReferencia"
+      },
+      duracionPromedioHoras: {
+        $avg: "$duracionEstimada"
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      categoria: "$_id",
+      totalServicios: 1,
+      precioPromedio: {
+        $round: ["$precioPromedio", 0]
+      },
+      duracionPromedioHoras: {
+        $round: ["$duracionPromedioHoras", 1]
+      }
+    }
+  },
+  {
+    $sort: {
+      precioPromedio: -1
+    }
+  }
+]
+```
+
+2. Cantidad de tareas habituales por cada servicio
+Como tareasHabituales es un array dentro de cada servicio, usamos $size en un $project para devolver solo el número total de tareas sin traer el array de objetos.
+```json
+[
+  {
+    $project: {
+      _id: 0,
+      nombre: 1,
+      categoria: 1,
+      precioReferencia: 1,
+      cantidadTareas: {
+        $size: {
+          $ifNull: ["$tareasHabituales", []]
+        }
+      }
+    }
+  },
+  {
+    $sort: {
+      cantidadTareas: -1
+    }
+  }
+]
+```
+
+### Consultas de la colección Repuestos : 
+1. Estadísticas generales del catálogo de repuestos
+Calcula en un solo documento plano el total de repuestos registrados, el precio más bajo, el más alto y el promedio.
+```json
+[
+  {
+    $group: {
+      _id: null,
+      totalRepuestos: {
+        $sum: 1
+      },
+      precioMinimo: {
+        $min: "$precio"
+      },
+      precioMaximo: {
+        $max: "$precio"
+      },
+      precioPromedio: {
+        $avg: "$precio"
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      totalRepuestos: 1,
+      precioMinimo: 1,
+      precioMaximo: 1,
+      precioPromedio: {
+        $round: ["$precioPromedio", 0]
+      }
+    }
+  }
+]
+```
+
+2.Repuestos ordenados por precio con clasificación de gama
+Clasifica cada repuesto como "Económico" (menor a $50.000) o "Alto Valor" ($50.000 o más) usando $cond, devolviendo campos simples.
+```json
+[
+  {
+    $project: {
+      _id: 0,
+      nombre: 1,
+      precio: 1,
+      clasificacion: {
+        $cond: {
+          if: {
+            $gte: ["$precio", 50000]
+          },
+          then: "Alto Valor",
+          else: "Económico"
+        }
+      }
+    }
+  },
+  {
+    $sort: {
+      precio: -1
+    }
+  }
+]
+```
+
+
