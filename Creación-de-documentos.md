@@ -1,1 +1,128 @@
-#un ejemplo de JSON por colección.
+A continuación se presenta 1 ejemplo para crear un documento en cada colección:
+
+### 1. Colección: Usuarios
+*   **Método:** POST
+*   **Ruta:** `{{baseUrl}}/UAO/apirest/usuarios/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+      "nombreCompleto": "Ana Pérez",
+      "documento": "1130123456",
+      "correo": "ana.perez@example.com",
+      "telefono": "3001234567",
+      "rol": "cliente",
+      "direccion": "Calle 5 # 10-20"
+    }
+    ```
+
+---
+
+### 2. Colección: Bicicletas
+*   **Método:** POST
+*   **Ruta:** `{{baseUrl}}/UAO/apirest/bicicletas/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+      "propietarioId": "6b03a6a061db348cba15bdce",
+      "marca": "Specialized",
+      "modelo": "Turbo Vado",
+      "tipo": "electrica",
+      "color": "negro",
+      "numeroSerie": "SN-12345",
+      "caracteristicas": {
+        "tamanoMarco": "M",
+        "material": "aluminio",
+        "tamanoRueda": "28",
+        "tipoFrenos": "disco hidráulico",
+        "transmision": "1x11",
+        "bateria": { "capacidadWh": 604.0, "voltajeV": 36.0 },
+        "motor": { "tipo": "central", "potenciaW": 250 }
+      }
+    }
+    ```
+
+---
+
+### 3. Colección: Servicios
+*   **Método:** POST
+*   **Ruta:** `{{baseUrl}}/UAO/apirest/servicios/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+        "nombre": "Ajuste de frenos",
+        "categoria": "frenos",
+        "descripcion": "Revisión y ajuste del sistema de frenos",
+        "duracionEstimada": 1.5,
+        "precioReferencia": 35000,
+        "tareasHabituales": [
+            {
+                "nombre": "Revisar pastillas",
+                "descripcion": "Verificar el desgaste de las pastillas"
+            },
+            {
+                "nombre": "Ajustar calibres",
+                "descripcion": "Alinear y ajustar los calibres"
+            }
+        ],
+        "recomendacionesGenerales": "Revisar los frenos cada 3 meses"
+    }
+    ```
+
+---
+
+### 4. Colección: Repuestos
+*   **Método:** POST
+*   **Ruta:** `{{baseUrl}}/UAO/apirest/repuestos/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+      "nombre": "Cadena 11 velocidades",
+      "especificaciones": "Compatible con transmisión Shimano 11v, 116 eslabones",
+      "precio": 85000
+    }
+    ```
+
+---
+
+### 5. Colección: Citas
+*   **Método:** POST
+*   **Ruta:** `{{baseUrl}}/citas/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+      "clienteId": "6b03a6a061db348cba15bdce",
+      "bicicletaId": "6b03c24d96da86b910fc8eaf",
+      "fechaHora": "2026-12-10T10:00:00",
+      "motivo": "Mantenimiento preventivo",
+      "problemasObservados": "Los frenos hacen ruido al frenar",
+      "serviciosInteres": ["6b03b41f61db348cba15bdd0"]
+    }
+    ```
+
+---
+
+### 6. Colección: Órdenes de Servicio
+*   **Método:** POST
+*   **Ruta:** `{{baseUrl}}/ordenes/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+      "clienteId": "6b03a6a061db348cba15bdce",
+      "bicicletaId": "6b03c1f896da86b910fc8eac",
+      "coordinadorId": "6b03b5f161db348cba15bdd2",
+      "tecnicosAsignados": ["6b03b55361db348cba15bdd1"],
+      "fechaEstimadaEntrega": "2026-12-20T17:00:00",
+      "recepcion": {
+        "problemaReportado": "Falla intermitente en la asistencia del motor eléctrico",
+        "condicionesObservadas": "Marco con rayones leves en vaina derecha, batería al 80%",
+        "accesorios": ["Cargador original", "Llave de batería", "Luz delantera"],
+        "fotografias": [
+          {
+            "nombreArchivo": "ingreso_lateral.jpg",
+            "ubicacion": "/uploads/ordenes/2026/11/ingreso_lateral.jpg",
+            "descripcion": "Estado general al ingreso"
+          }
+        ]
+      }
+    }
+    ```
