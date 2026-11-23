@@ -851,7 +851,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 25: Registrar bicicleta de montaña sin suspensión
+### Prueba 26: Registrar bicicleta de montaña sin suspensión
 **Qué valida:** que el sistema exija la información de suspensión para registrar una bicicleta de montaña.
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:**
@@ -878,7 +878,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 26: Registrar bicicleta eléctrica sin batería ni motor
+### Prueba 27: Registrar bicicleta eléctrica sin batería ni motor
 **Qué valida:** que el sistema no permita registrar una bicicleta eléctrica cuando faltan tanto la batería como el motor.
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:**
@@ -905,7 +905,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 27: Enviar texto en un campo que requiere un número
+### Prueba 28: Enviar texto en un campo que requiere un número
 **Qué valida:** 
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:**
@@ -934,7 +934,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 28: Consulta GET sin cuerpo
+### Prueba 29: Consulta GET sin cuerpo
 **Qué valida:** que al hacer la consulta se listen todas las bicicletas creadas hasta el momento (4)
 **Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:** No aplica
@@ -1033,7 +1033,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 29: Consulta GET con propietarioId definido (Ana)
+### Prueba 30: Consulta GET con propietarioId definido (Ana)
 **Qué valida:** que se muestren las bicicletas del propietario Ana por medio de la consulta con su propietarioId
 **Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/?propietarioId=6b03a6a061db348cba15bdce`
 **Body:** No aplica
@@ -1091,7 +1091,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 30: Consulta GET con el id de la bicicleta
+### Prueba 31: Consulta GET con el id de la bicicleta
 **Qué valida:** que se muestren la bicicleta consultada por su id
 **Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/6b03c1f896da86b910fc8eac`
 **Body:** No aplica
