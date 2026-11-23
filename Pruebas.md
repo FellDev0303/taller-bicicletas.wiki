@@ -48,6 +48,7 @@ Pruebas de la coleccion Usuarios:
 **Qué valida:** que el sistema rechace un usuario al que le falta un dato obligatorio, antes de guardarlo.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
+```json
 {
   "nombreCompleto": "Carlos Gómez",
   "documento": "111",
@@ -55,6 +56,7 @@ Pruebas de la coleccion Usuarios:
   "rol": "cliente",
   "direccion": "Carrera 10 # 20-30"
 }
+```
 **Resultado esperado:** 400 Bad Request, con un detalle que indica que el correo es obligatorio. El usuario no se guarda.
 **Resultado obtenido:** 400 Bad Request. 
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/46c62ff1-e56d-4524-b459-90c7fe5ac50f" />
@@ -65,6 +67,7 @@ Pruebas de la coleccion Usuarios:
 **Qué valida:** que el sistema rechace un correo que no tiene formato válido, antes de guardarlo.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
+```json
 {
   "nombreCompleto": "Carlos Gómez",
   "documento": "112",
@@ -73,6 +76,7 @@ Pruebas de la coleccion Usuarios:
   "rol": "cliente",
   "direccion": "Carrera 10 # 20-30"
 }
+```
 **Resultado esperado:** 400 Bad Request, con un detalle que indica que el correo no tiene un formato válido. El usuario no se guarda.
 **Resultado obtenido:** 400 Bad Request. 
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/db9c23a5-c55c-4830-a6c6-843d67b8b628" />
@@ -83,6 +87,7 @@ Pruebas de la coleccion Usuarios:
 **Qué valida:** que el sistema acepte solo los roles definidos (cliente, técnico y coordinador) y rechace cualquier otro.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
+```json
 {
   "nombreCompleto": "Carlos Gómez",
   "documento": "113",
@@ -91,6 +96,7 @@ Pruebas de la coleccion Usuarios:
   "rol": "gerente",
   "direccion": "Carrera 10 # 20-30"
 }
+```
 **Resultado esperado:** 400 Bad Request, con un detalle que indica los roles permitidos. El usuario no se guarda.
 **Resultado obtenido:** 400 Bad Request. 
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/a2e5d875-2b7a-4b4c-a48b-64dcf5e6dfc5" />
@@ -101,6 +107,7 @@ Pruebas de la coleccion Usuarios:
 **Qué valida:** la regla de negocio que impide registrar dos usuarios con el mismo documento de identificación.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
+```json
 {
   "nombreCompleto": "Otra Persona",
   "documento": "1130123456",
@@ -109,6 +116,7 @@ Pruebas de la coleccion Usuarios:
   "rol": "cliente",
   "direccion": "Avenida 3 # 4-50"
 }
+```
 **Resultado esperado:** 409 Conflict, con un mensaje que indica que ya existe un usuario con ese documento. El usuario no se guarda.
 **Resultado obtenido:** 409 Conflict. 
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/f392574c-e89d-4830-ac23-3c57e262cb5d" />
@@ -119,6 +127,7 @@ Pruebas de la coleccion Usuarios:
 **Qué valida:** la regla de negocio que impide registrar dos usuarios con el mismo correo electrónico.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
+```json
 {
   "nombreCompleto": "Otra Persona",
   "documento": "99999999",
@@ -127,6 +136,7 @@ Pruebas de la coleccion Usuarios:
   "rol": "cliente",
   "direccion": "Avenida 3 # 4-50"
 }
+```
 **Resultado esperado:** 409 Conflict, con un mensaje que indica que ya existe un usuario con ese correo. El usuario no se guarda.
 **Resultado obtenido:** 409 Conflict. 
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/37f402a0-16f6-4f42-b3f6-77dd5976c12b" />
