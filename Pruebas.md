@@ -496,3 +496,386 @@ Pruebas de la coleccion Usuarios:
 
 
 **Estado:** ✅
+
+### Pruebas de la colección Citas:
+
+### Prueba 1: Solicitar cita válida (con servicios de interés)
+**Qué valida:** que un cliente pueda solicitar una cita para su bicicleta, indicando los problemas observados y los servicios de su interés.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-10T10:00:00",
+  "motivo": "Mantenimiento preventivo",
+  "problemasObservados": "Los frenos hacen ruido al frenar",
+  "serviciosInteres": ["ID_SERVICIO"]
+}
+```
+**Resultado esperado:** 201 Created y la cita con un `id` generado por MongoDB, en estado `solicitada` y con el servicio de interés indicado.
+**Resultado obtenido:** 201 Created.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7b244c27-f7e7-4222-80e1-2bf9aa57fc3d" />
+
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/ef86782f-5b16-4972-a180-c0d9d41687bb" />
+
+
+**Estado:** ✅
+
+### Prueba 2: Solicitar cita válida (sin servicios ni problemas observados)
+**Qué valida:** que los campos opcionales (`problemasObservados` y `serviciosInteres`) puedan omitirse, y que la misma bicicleta pueda tener otra cita en un horario distinto.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-11T09:00:00",
+  "motivo": "Revisión general"
+}
+```
+**Resultado esperado:** 201 Created y la cita en estado `solicitada`, con la lista de servicios de interés vacía.
+**Resultado obtenido:** 201 Created.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/124642ae-ce0c-450e-8cbf-b1ff0069d293" />
+
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/f1de5a6f-9530-4a9c-912c-3a1c89061590" />
+
+
+
+**Estado:** ✅
+
+### Prueba 3: Listar citas
+**Qué valida:** la consulta de todas las citas registradas.
+**Petición:** GET `http://localhost:8080/UAO/apirest/citas/`
+**Body:** ninguno
+**Resultado esperado:** 200 OK y una lista con las citas creadas en las pruebas 31 y 32.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/f9c78d8e-e6e9-49c3-af88-2d3e9370fe89" />
+
+
+**Estado:** ✅
+
+### Prueba 4: Filtrar citas por cliente
+**Qué valida:** la consulta de las citas de un cliente específico.
+**Petición:** GET `http://localhost:8080/UAO/apirest/citas/?clienteId=ID_CLIENTE`
+**Body:** ninguno
+**Resultado esperado:** 200 OK y una lista con únicamente las citas del cliente indicado.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/1584be27-9ef6-493e-b39c-3ecf18bbf166" />
+
+
+**Estado:** ✅
+
+### Prueba 5: Filtrar citas por estado
+**Qué valida:** la consulta de las citas según su estado.
+**Petición:** GET `http://localhost:8080/UAO/apirest/citas/?estado=solicitada`
+**Body:** ninguno
+**Resultado esperado:** 200 OK y una lista con únicamente las citas en estado `solicitada`.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/31073651-b2d8-4dc1-b809-1e4d025bdfbf" />
+
+
+**Estado:** ✅
+
+### Prueba 6: Buscar cita por id
+**Qué valida:** la consulta de una cita específica usando su identificador.
+**Petición:** GET `http://localhost:8080/UAO/apirest/citas/{idCita31}` (con el id de una cita existente)
+**Body:** ninguno
+**Resultado esperado:** 200 OK y los datos de la cita cuyo id se envió.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/5152d0ff-acce-43af-adb7-05f5db87cd58" />
+
+
+**Estado:** ✅
+
+### Prueba 7: Solicitar cita sin motivo
+**Qué valida:** que el sistema rechace una cita a la que le falta un dato obligatorio, antes de guardarla.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-15T10:00:00"
+}
+```
+**Resultado esperado:** 400 Bad Request, con un detalle que indica que el motivo de la visita es obligatorio. La cita no se guarda.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/9fd0f016-d8ac-496f-9360-416885ab9182" />
+
+
+**Estado:** ✅
+
+### Prueba 8: Solicitar cita con fecha pasada
+**Qué valida:** que no se puedan solicitar citas en una fecha que ya pasó.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2025-01-10T10:00:00",
+  "motivo": "Mantenimiento preventivo"
+}
+```
+**Resultado esperado:** 400 Bad Request, con un detalle que indica que la fecha y hora deben ser futuras. La cita no se guarda.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/618b2a83-9bec-4302-a3d7-9e166a252c16" />
+
+
+**Estado:** ✅
+
+### Prueba 9: Solicitar cita con un usuario que no es cliente
+**Qué valida:** que solo los usuarios con rol cliente puedan solicitar citas.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_COORDINADOR",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-15T10:00:00",
+  "motivo": "Mantenimiento preventivo"
+}
+```
+**Resultado esperado:** 400 Bad Request, con un mensaje que indica que el usuario no tiene el rol cliente. La cita no se guarda.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/cb18b086-598a-4f8f-9806-e9741e226aa8" />
+
+
+**Estado:** ✅
+
+### Prueba 10: Solicitar cita con una bicicleta de otro cliente
+**Qué valida:** que un cliente solo pueda solicitar citas para sus propias bicicletas.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_OTRO_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-15T10:00:00",
+  "motivo": "Mantenimiento preventivo"
+}
+```
+**Resultado esperado:** 400 Bad Request, con un mensaje que indica que la bicicleta no pertenece al cliente indicado. La cita no se guarda.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/331a33e2-27eb-42f1-8bcb-f00e890471eb" />
+
+
+**Estado:** ✅
+
+### Prueba 11: Solicitar cita con un servicio inexistente
+**Qué valida:** que los servicios de interés indicados existan en el catálogo.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-15T10:00:00",
+  "motivo": "Mantenimiento preventivo",
+  "serviciosInteres": ["000000000000000000000000"]
+}
+```
+**Resultado esperado:** 404 Not Found, con un mensaje que indica que no existe un servicio con ese id. La cita no se guarda.
+**Resultado obtenido:** 404 Not Found.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/a4587cdf-5811-4122-bff8-bf6ff82bbf14" />
+
+
+**Estado:** ✅
+
+### Prueba 12: Solicitar cita en un horario ya ocupado
+**Qué valida:** la regla de negocio que impide tener citas activas duplicadas para una misma bicicleta en el mismo horario.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-10T10:00:00",
+  "motivo": "Otra revisión"
+}
+```
+**Resultado esperado:** 409 Conflict, con un mensaje que indica que la bicicleta ya tiene una cita activa en ese horario. La cita no se guarda.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/d84ba623-1598-4c30-84b1-6572962d27a9" />
+
+
+**Estado:** ✅
+
+### Prueba 13: Buscar cita con id inválido
+**Qué valida:** que el sistema rechace con un error claro un identificador que no tiene el formato de MongoDB.
+**Petición:** GET `http://localhost:8080/UAO/apirest/citas/abc`
+**Body:** ninguno
+**Resultado esperado:** 400 Bad Request, con un mensaje que indica que el id no tiene un formato válido.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/8153401b-a8c7-42ae-a58b-41487a0d8c94" />
+
+**Estado:** ✅
+
+### Prueba 14: Buscar cita que no existe
+**Qué valida:** que el sistema responda con un error claro cuando se consulta una cita con un id válido que no está registrada.
+**Petición:** GET `http://localhost:8080/UAO/apirest/citas/000000000000000000000000`
+**Body:** ninguno
+**Resultado esperado:** 404 Not Found, con un mensaje que indica que no existe una cita con ese id.
+**Resultado obtenido:** 404 Not Found.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/19610951-3529-4549-9e02-ec7bb80dc86b" />
+
+
+**Estado:** ✅
+
+### Prueba 15: Confirmar cita
+**Qué valida:** que el coordinador pueda confirmar la disponibilidad de una cita solicitada.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita31}/confirmar`
+**Body:**
+```json
+{
+  "coordinadorId": "ID_COORDINADOR"
+}
+```
+**Resultado esperado:** 200 OK y la cita con estado `confirmada`.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/6c3375db-e0de-4a48-be09-0082eadaff93" />
+
+
+**Estado:** ✅
+
+### Prueba 16: Confirmar una cita ya confirmada
+**Qué valida:** que solo se pueda confirmar una cita que esté en estado solicitada.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita31}/confirmar`
+**Body:**
+```json
+{
+  "coordinadorId": "ID_COORDINADOR"
+}
+```
+**Resultado esperado:** 409 Conflict, con un mensaje que indica que solo se puede confirmar una cita en estado solicitada. La cita no cambia.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/b82b02cf-05ab-4170-b316-5227e8e747ad" />
+
+
+**Estado:** ✅
+
+### Prueba 17: Confirmar cita con un usuario que no es coordinador
+**Qué valida:** que solo los usuarios con rol coordinador puedan confirmar citas.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita32}/confirmar`
+**Body:**
+```json
+{
+  "coordinadorId": "ID_CLIENTE"
+}
+```
+**Resultado esperado:** 400 Bad Request, con un mensaje que indica que el usuario no tiene el rol coordinador. La cita sigue en estado `solicitada`.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/384018a0-21af-4ba0-8616-6ce1ef12a513" />
+
+
+**Estado:** ✅
+
+### Prueba 18: Reprogramar cita
+**Qué valida:** que el coordinador pueda modificar el horario de una cita dejando una observación sobre el cambio.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita31}/reprogramar`
+**Body:**
+```json
+{
+  "coordinadorId": "ID_COORDINADOR",
+  "nuevaFechaHora": "2026-12-12T15:00:00",
+  "observacion": "Se mueve la cita por disponibilidad del taller"
+}
+```
+**Resultado esperado:** 200 OK y la cita con la nueva fecha y hora, la observación del cambio y el mismo estado (`confirmada`).
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/f024d0a9-3a4a-41ae-88fc-bc001cd11835" />
+
+
+**Estado:** ✅
+
+### Prueba 19: Reprogramar cita a un horario ocupado
+**Qué valida:** que al reprogramar tampoco se puedan generar citas activas duplicadas para la misma bicicleta en el mismo horario.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita32}/reprogramar`
+**Body:**
+```json
+{
+  "coordinadorId": "ID_COORDINADOR",
+  "nuevaFechaHora": "2026-12-12T15:00:00",
+  "observacion": "Se intenta mover al horario de la otra cita"
+}
+```
+**Resultado esperado:** 409 Conflict, con un mensaje que indica que la bicicleta ya tiene una cita activa en ese horario. La cita no cambia.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/0f1b9188-a97c-4628-b4f2-d0f0da9eb7b5" />
+
+
+**Estado:** ✅
+
+### Prueba 20: Cancelar cita
+**Qué valida:** que el cliente de la cita pueda cancelarla, dejando el motivo.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita32}/cancelar`
+**Body:**
+```json
+{
+  "usuarioId": "ID_CLIENTE",
+  "observacion": "El cliente no puede asistir"
+}
+```
+**Resultado esperado:** 200 OK y la cita con estado `cancelada` y el motivo en la observación del cambio.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/87c9dee2-d2e6-406f-9dfe-3ad66cf385b0" />
+
+
+**Estado:** ✅
+
+### Prueba 21: Cancelar una cita ya cancelada
+**Qué valida:** que solo se puedan cancelar citas que estén solicitadas o confirmadas.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita32}/cancelar`
+**Body:**
+```json
+{
+  "usuarioId": "ID_CLIENTE",
+  "observacion": "Segundo intento de cancelación"
+}
+```
+**Resultado esperado:** 409 Conflict, con un mensaje que indica que solo se puede cancelar una cita solicitada o confirmada.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/99a80cd9-f5c4-4e2c-a225-a6059fe15b3b" />
+
+
+**Estado:** ✅
+
+### Prueba 22: Cancelar cita con un usuario ajeno
+**Qué valida:** que solo el cliente de la cita o un coordinador puedan cancelarla.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/citas/{idCita31}/cancelar`
+**Body:**
+```json
+{
+  "usuarioId": "ID_OTRO_CLIENTE",
+  "observacion": "Intento de cancelación por otro cliente"
+}
+```
+**Resultado esperado:** 409 Conflict, con un mensaje que indica que solo el cliente de la cita o un coordinador pueden cancelarla. La cita no cambia.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/53cbbe47-0c64-414d-804e-cf6e581e1ad0" />
+
+
+**Estado:** ✅
+
+### Prueba 23: Solicitar cita en un horario liberado por una cancelación
+**Qué valida:** que una cita cancelada deje de ocupar el horario, y que ese horario pueda volver a solicitarse.
+**Petición:** POST `http://localhost:8080/UAO/apirest/citas/`
+**Body:**
+```json
+{
+  "clienteId": "ID_CLIENTE",
+  "bicicletaId": "ID_BICICLETA",
+  "fechaHora": "2026-12-11T09:00:00",
+  "motivo": "Revisión general"
+}
+```
+**Resultado esperado:** 201 Created y la cita en estado `solicitada`, en el mismo horario de la cita cancelada en la prueba 50.
+**Resultado obtenido:** 201 Created.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/e6f59e8c-bb18-479b-ba22-f18a2b209b41" />
+
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/bdd4003b-a79b-4cde-98f8-8a196e3bc0db" />
+
+
+
+**Estado:** ✅
