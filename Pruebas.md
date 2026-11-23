@@ -200,10 +200,9 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-###Prueba 2:Registrar bicicleta de montaña con suspensión
+### Prueba 2: Registrar bicicleta de montaña con suspensión
 **Qué valida:** que el sistema permita registrar una bicicleta de montaña con sus características específicas, incluyendo la información de la suspensión.
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
-
 **Body:** 
 ```json
 {
@@ -233,7 +232,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-###Prueba 3: Registrar bicicleta urbana
+### Prueba 3: Registrar bicicleta urbana
 **Qué valida:** que el sistema permita registrar una bicicleta de tipo urbana con sus características correspondientes.
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:**
@@ -261,7 +260,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-###Prueba 4: Registrar bicicleta de ruta sin número de serie ni transmisión
+### Prueba 4: Registrar bicicleta de ruta sin número de serie ni transmisión
 **Qué valida:** que el sistema permita registrar una bicicleta de ruta sin proporcionar los campos opcionales numeroSerie y transmision.
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:**
@@ -287,7 +286,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-###Prueba 5: Registrar bicicleta sin propietarioId
+### Prueba 5: Registrar bicicleta sin propietarioId
 **Qué valida:** que el sistema no permita registrar una bicicleta cuando no se proporciona el identificador del propietario
 **Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
 **Body:**
