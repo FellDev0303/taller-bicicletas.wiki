@@ -26,7 +26,8 @@ Pruebas de la coleccion Usuarios:
 **Body:** ninguno
 **Resultado esperado:** 200 OK y una lista de usuarios; cada uno con su `id` en texto.
 **Resultado obtenido:** 200 OK. 
-<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/e6d3fe05-361f-4a4d-b1f6-135868f7c8c9" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/f1710da9-e8f2-4d15-9e50-2872ae2200dc" />
+
 
 **Estado:** ✅
 
