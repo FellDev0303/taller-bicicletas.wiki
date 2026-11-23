@@ -151,9 +151,9 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-Pruebas de la colección Bicicletas:
+### Pruebas de la colección Bicicletas:
 
-Pruebas de la colección Repuestos:
+### Pruebas de la colección Repuestos:
 ### Prueba 1: Crear repuesto válido
 **Qué valida:** el registro de un repuesto con todos sus datos y que quede guardado en MongoDB.
 **Petición:** POST `http://localhost:8080/UAO/apirest/repuestos/`
@@ -285,7 +285,7 @@ Pruebas de la colección Repuestos:
 
 **Estado:** ✅
 
-Pruebas de la colección Servicios:
+###Pruebas de la colección Servicios:
 
 ### Prueba 1: Crear servicio válido (con tareas habituales)
 **Qué valida:** el registro de un servicio del catálogo con su documento embebido de tareas habituales.
