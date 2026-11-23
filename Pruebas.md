@@ -3,6 +3,7 @@ Pruebas de la coleccion Usuarios:
 **Qué valida:** el registro de un usuario con todos sus datos y que quede guardado en MongoDB.
 **Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
 **Body:**
+```json
 {
   "nombreCompleto": "Ana Pérez",
   "documento": "1130123456",
@@ -11,6 +12,7 @@ Pruebas de la coleccion Usuarios:
   "rol": "cliente",
   "direccion": "Calle 5 # 10-20"
 }
+```
 **Resultado esperado:** 201 Created y el usuario con un `id` generado por MongoDB.
 **Resultado obtenido:** 201 Created. 
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7e113a55-16d9-4524-ab5a-8241e9539e06" />
