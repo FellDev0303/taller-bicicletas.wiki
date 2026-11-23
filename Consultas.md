@@ -245,4 +245,166 @@ Clasifica cada repuesto como "Económico" (menor a $50.000) o "Alto Valor" ($50.
 ]
 ```
 
+### Consultas de la colección Citas:
+1. Conteo de citas por estado
+Agrupa las citas según su estado actual (ej. pendiente, confirmada, cancelada) y proyecta el resultado en formato plano.
+```json
+[
+  {
+    $group: {
+      _id: "$estado",
+      totalCitas: {
+        $sum: 1
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      estado: "$_id",
+      totalCitas: 1
+    }
+  },
+  {
+    $sort: {
+      totalCitas: -1
+    }
+  }
+]
+```
 
+2. Citas detalladas con nombre del cliente y bicicleta 
+Convierte clienteId y bicicletaId a ObjectId, cruza con usuarios y bicicletas, y aplana toda la información en campos simples.
+```json
+[
+  {
+    $addFields: {
+      clienteObjId: {
+        $toObjectId: "$clienteId"
+      },
+      bicicletaObjId: {
+        $toObjectId: "$bicicletaId"
+      }
+    }
+  },
+  {
+    $lookup: {
+      from: "usuarios",
+      localField: "clienteObjId",
+      foreignField: "_id",
+      as: "cliente"
+    }
+  },
+  {
+    $lookup: {
+      from: "bicicletas",
+      localField: "bicicletaObjId",
+      foreignField: "_id",
+      as: "bicicleta"
+    }
+  },
+  {
+    $unwind: {
+      path: "$cliente",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+  {
+    $unwind: {
+      path: "$bicicleta",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      fechaHora: 1,
+      motivo: 1,
+      estado: 1,
+      nombreCliente: "$cliente.nombreCompleto",
+      telefonoCliente: "$cliente.telefono",
+      marcaBicicleta: "$bicicleta.marca",
+      modeloBicicleta: "$bicicleta.modelo"
+    }
+  }
+]
+```
+
+### Consultas de la colección Ordenes de servicio:
+
+1. Conteo de órdenes por estado operativo
+Muestra cuántas órdenes hay en cada fase del taller (recibida, en_diagnostico, en_reparacion, lista_entrega, etc.) de forma plana.
+```json
+[
+  {
+    $group: {
+      _id: "$estado",
+      totalOrdenes: {
+        $sum: 1
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      estadoOrden: "$_id",
+      totalOrdenes: 1
+    }
+  },
+  {
+    $sort: {
+      totalOrdenes: -1
+    }
+  }
+]
+```
+
+2. Resumen ejecutivo de órdenes 
+Extrae información clave de las órdenes cruzando el cliente y aplanando tanto el objeto embebido recepcion como los conteos de tecnicosAsignados y accesorios, sin devolver ningún array ni subdocumento.
+```json
+[
+  {
+    $addFields: {
+      clienteObjId: {
+        $toObjectId: "$clienteId"
+      }
+    }
+  },
+  {
+    $lookup: {
+      from: "usuarios",
+      localField: "clienteObjId",
+      foreignField: "_id",
+      as: "cliente"
+    }
+  },
+  {
+    $unwind: {
+      path: "$cliente",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      estado: 1,
+      fechaEstimadaEntrega: 1,
+      nombreCliente: "$cliente.nombreCompleto",
+      problemaReportado:
+        "$recepcion.problemaReportado",
+      cantidadAccesorios: {
+        $size: {
+          $ifNull: ["$recepcion.accesorios", []]
+        }
+      },
+      cantidadTecnicos: {
+        $size: {
+          $ifNull: ["$tecnicosAsignados", []]
+        }
+      }
+    }
+  }
+]
+```
+
+### Consultas de la colección Trabajos Orden:
