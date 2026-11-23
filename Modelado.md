@@ -4,7 +4,8 @@ El diseño de la base de datos está pensado para aprovechar la naturaleza docum
 
 ## Diagrama Entidad-Relación Documental
 [ModeloProyectoFinal.pdf]
-<img width="2483" height="3512" alt="ModeloProyectoFinal_page-0001" src="https://github.com/user-attachments/assets/642eb98a-d7ee-4b6f-9014-504600497e5b" />
+<img width="2483" height="1776" alt="ModeloProyectoFinal_page-0001" src="https://github.com/user-attachments/assets/4e7ddcb6-f2be-4491-8c61-18baf4e613e4" />
+
 
 
 
