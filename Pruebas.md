@@ -165,6 +165,44 @@ Pruebas de la coleccion Usuarios:
 
 ### Pruebas de la colección Bicicletas:
 
+### Prueba 1: Registrar bicicleta eléctrica correctamente
+**Qué valida:** que el sistema permita registrar una bicicleta eléctrica cuando se proporcionan todos los datos obligatorios y las características específicas de este tipo de bicicleta, incluyendo la información de la batería y el motor.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Specialized",
+  "modelo": "Turbo Vado",
+  "tipo": "electrica",
+  "color": "negro",
+  "numeroSerie": "SN-12345",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "aluminio",
+    "tamanoRueda": "28",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x11",
+    "bateria": { 
+        "capacidadWh": 604.0,
+        "voltajeV": 36.0 },
+    "motor": { 
+        "tipo": "central", 
+        "potenciaW": 250 
+    }
+  }
+}
+```
+**Resultado esperado:** 201 Created. La bicicleta debe registrarse correctamente y quedar asociada al propietario indicado.
+**Resultado obtenido:** 201 Created. La bicicleta eléctrica se registró correctamente y la respuesta coincidió con el resultado esperado.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/63d8a2a8-ca37-4491-a286-19cb6348e2cc" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7228b685-b104-46a0-b4d8-fc81c2c3c57a" />
+**Estado:** ✅
+
+
+
+
+
 ### Pruebas de la colección Repuestos:
 ### Prueba 1: Crear repuesto válido
 **Qué valida:** el registro de un repuesto con todos sus datos y que quede guardado en MongoDB.
