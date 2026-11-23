@@ -1092,7 +1092,7 @@ Pruebas de la coleccion Usuarios:
 
 **Estado:** ✅
 
-### Prueba 29: Consulta GET con el id de la bicicleta
+### Prueba 30: Consulta GET con el id de la bicicleta
 **Qué valida:** que se muestren la bicicleta consultada por su id
 **Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/6b03c1f896da86b910fc8eac`
 **Body:** No aplica
