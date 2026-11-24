@@ -410,3 +410,154 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
 ### Consultas de la colección Trabajos Orden:
 
 1. Costo total real (mano de obra + repuestos aplicados) por orden
+[
+  {
+    $match: {
+      "autorizacion.decision": "autorizado",
+      "ejecucion.estado": "finalizado"
+    }
+  },
+  {
+    $addFields: {
+      subtotalRepuestos: {
+        $reduce: {
+          input: {
+            $ifNull: [
+              "$ejecucion.repuestosUtilizados",
+              []
+            ]
+          },
+          initialValue: 0,
+          in: {
+            $add: [
+              "$$value",
+              {
+                $multiply: [
+                  "$$this.cantidad",
+                  "$$this.precioUnitarioAplicado"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    $group: {
+      _id: "$ordenId",
+      trabajosFinalizados: {
+        $sum: 1
+      },
+      totalManoObra: {
+        $sum: "$manoObraEstimada"
+      },
+      totalRepuestos: {
+        $sum: "$subtotalRepuestos"
+      },
+      totalGeneralOrden: {
+        $sum: {
+          $add: [
+            "$manoObraEstimada",
+            "$subtotalRepuestos"
+          ]
+        }
+      }
+    }
+  },
+  {
+    $sort: {
+      totalGeneralOrden: -1
+    }
+  }
+]
+
+2. Reporte de Costos Reales por Orden de Servicio
+[
+  {
+    $match: {
+      "autorizacion.decision": "autorizado",
+      "ejecucion.estado": "finalizado"
+    }
+  },
+  {
+    $addFields: {
+      costoRepuestosReal: {
+        $reduce: {
+          input: {
+            $ifNull: [
+              "$ejecucion.repuestosUtilizados",
+              []
+            ]
+          },
+          initialValue: 0,
+          in: {
+            $add: [
+              "$$value",
+              {
+                $multiply: [
+                  "$$this.cantidad",
+                  "$$this.precioUnitarioAplicado"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    $group: {
+      _id: "$ordenId",
+      trabajosFinalizados: {
+        $sum: 1
+      },
+      totalManoObra: {
+        $sum: "$manoObraEstimada"
+      },
+      totalRepuestos: {
+        $sum: "$costoRepuestosReal"
+      },
+      costoTotalOrden: {
+        $sum: {
+          $add: [
+            "$manoObraEstimada",
+            "$costoRepuestosReal"
+          ]
+        }
+      }
+    }
+  },
+  {
+    $lookup: {
+      from: "ordenesServicio",
+      localField: "_id",
+      foreignField: "_id",
+      as: "ordenInfo"
+    }
+  },
+  {
+    $unwind: {
+      path: "$ordenInfo",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      ordenId: "$_id",
+      bicicleta: "$ordenInfo.bicicleta",
+      estadoOrden: "$ordenInfo.estado",
+      trabajosFinalizados: 1,
+      totalManoObra: 1,
+      totalRepuestos: 1,
+      costoTotalOrden: 1
+    }
+  },
+  {
+    $sort: {
+      unidadesVendidas: -1,
+      ingresoTotalRepuesto: -1
+    }
+  }
+]
