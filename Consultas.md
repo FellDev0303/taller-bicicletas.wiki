@@ -408,3 +408,5 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
 ```
 
 ### Consultas de la colección Trabajos Orden:
+
+1. Costo total real (mano de obra + repuestos aplicados) por orden
