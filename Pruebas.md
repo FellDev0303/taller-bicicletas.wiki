@@ -1323,3 +1323,161 @@
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/73b05a65-9e7f-42b9-a20b-3a42e772025f" />
 
 **Estado:** ✅
+
+
+### Pruebas de manejo de excepciones: 
+
+### Prueba 1 : Recurso no encontrado
+**Qué valida:** Envía un ObjectId válido de 24 caracteres que no existe en la base de datos.
+
+**Petición:** GET `http://localhost:8080/UAO/apirest/trabajosOrden/000000000000000000000000`
+
+**Body:** No aplica 
+**Resultado esperado:** (404 Not Found): 
+mensaje: "No existe un trabajo con el id 00000000000000000000000"
+**Resultado obtenido:** (404 Not Found):
+mensaje: "No existe un trabajo con el id 00000000000000000000000"
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/da74bddf-8f60-4eb7-b6e4-0f1f2ea9b85b" />
+
+**Estado:** ✅
+
+### Prueba 2: ID o dato inválido 
+**Qué valida:** Envía un ID que no cumple el formato hexadecimal de ObjectId.
+
+**Petición:** GET `http://localhost:8080/UAO/apirest/trabajosOrden/id-mal-formado-123`
+
+**Body:** No aplica
+**Resultado esperado:** (400 Bad Request):
+mensaje: "El valor de 'id' no tiene un formato de id válido"
+**Resultado obtenido:** (400 Bad Request):
+mensaje: "El valor de 'id' no tiene un formato de id válido"
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/50b006c5-5242-4d25-ba2b-9e022f405752" />
+
+
+**Estado:** ✅
+
+### Prueba 3: Regla de negocio violada 
+**Qué valida:** Intenta autorizar un trabajo usando el ID de un técnico en lugar del cliente propietario de la orden.
+
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/{idTrabajo}/autorizacion`
+
+**Body:**
+```json
+{
+  "usuarioId": "6b03b55361db348cba15bdd1",
+  "decision": "autorizado",
+  "comentarios": "Intento de autorización por un técnico en vez del cliente"
+}
+```
+**Resultado esperado:** (409 Conflict):
+mensaje: "Solo el cliente propietario de la orden puede autorizar o rechazar trabajos"
+**Resultado obtenido:** (409 Conflict):
+mensaje: "Solo el cliente propietario de la orden puede autorizar o rechazar trabajos"
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/900ab445-24c6-47c3-b2ff-7c2a2a72e4a4" />
+
+**Estado:** ✅
+
+### Prueba 4: Validación @Valid en DTO 
+**Qué valida:** Dispara las anotaciones @NotBlank y @PositiveOrZero definidas en ProponerTrabajoRequestDTO
+
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+
+**Body:**
+```json
+{
+  "ordenId": "",
+  "tecnicoId": "",
+  "componente": "",
+  "manoObraEstimada": -10000
+}
+```
+**Resultado esperado:** (400 Bad Request):mensaje: "Los datos enviados no son válidos"   detalles: Lista con cada campo inválido y su mensaje (ordenId, tecnicoId, componente, manoObraEstimada
+**Resultado obtenido:** (400 Bad Request):mensaje: "Los datos enviados no son válidos"   detalles: Lista con cada campo inválido y su mensaje (ordenId, tecnicoId, componente, manoObraEstimada
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/4afb9ed7-9a08-4f19-9e2a-cc845181d89d" />
+
+
+**Estado:** ✅
+
+### Prueba 5: JSON mal formado o tipo incompatible 
+**Qué valida:** Envía una cadena que Jackson no puede convertir al LocalDateTime esperado en EjecutarTrabajoRequestDTO.
+
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/{idTrabajo}/ejecucion`
+
+**Body:**
+```json
+{
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "fechaInicio": "fecha-invalida-2026",
+  "estado": "en_curso",
+  "descripcionRealizada": "Prueba de deserialización de fecha"
+}
+```
+**Resultado esperado:** (400 Bad Request):
+mensaje: "El formato del JSON enviado es inválido o contiene tipos de datos incorrectos"
+**Resultado obtenido:** (400 Bad Request):
+mensaje: "El formato del JSON enviado es inválido o contiene tipos de datos incorrectos"
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/2696c4ba-bec4-4974-aba6-efa79b3e5416" />
+
+
+**Estado:** ✅
+
+### Prueba 6: 
+**Qué valida:** Llama a un endpoint que exige @RequestParam String ordenId omitiendo el parámetro.
+
+**Petición:** GET `http://localhost:8080/UAO/apirest/trabajosOrden/ (sin agregar ?ordenId=...)`
+
+**Body:** No aplica
+**Resultado esperado:** (400 Bad Request):
+mensaje: "Falta el parámetro obligatorio 'ordenId'"
+**Resultado obtenido:** (400 Bad Request):
+mensaje: "Falta el parámetro obligatorio 'ordenId'"
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/d0d9ba7e-1d29-4841-bd88-98d5ffd2de54" />
+
+
+**Estado:** ✅
+
+### Prueba 7: Índice único duplicado en MongoDB 
+**Qué valida:** Intenta registrar un usuario con un documento o correo que ya existe en MongoDB.
+
+**Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
+
+**Body:**
+```json
+{
+  "nombreCompleto": "Mateo Duplicado",
+  "documento": "1144098712",
+  "correo": "mateo.valderrama@correo.com",
+  "telefono": "3150000000",
+  "rol": "cliente",
+  "direccion": "Calle 5 # 45-20, Cali"
+}
+```
+**Resultado esperado:** (409 Conflict):mensaje: "Ya existe un registro con esos datos únicos"   detalles: El mensaje técnico E11000 duplicate key error de MongoDB. 
+**Resultado obtenido:** (409 Conflict):mensaje: "Ya existe un registro con esos datos únicos"   detalles: El mensaje técnico E11000 duplicate key error de MongoDB. 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/9a74e86d-76b7-46c7-ac49-f93067163fe5" />
+
+
+**Estado:** ✅
+
+### Prueba 8: Documento rechazado por $jsonSchema de MongoDB 
+**Qué valida:** Si el DTO de usuario no tiene @Pattern en rol, la petición pasa la capa de Spring y MongoDB la rechaza directamente porque "administrador" no está dentro del enum permitido por el $jsonSchema (cliente, tecnico, coordinador).
+
+**Petición:** POST `http://localhost:8080/UAO/apirest/usuarios/`
+
+**Body:**
+```json
+{
+  "nombreCompleto": "Usuario Rol Inválido",
+  "documento": "9988776655",
+  "correo": "rol.invalido@correo.com",
+  "telefono": "3151112233",
+  "rol": "administrador",
+  "direccion": "Cali"
+}
+```
+**Resultado esperado:** (400 Bad Request):mensaje: "El documento no cumple el esquema de la base de datos"   detalles: El detalle Document failed validation devuelto por el motor de MongoDB. 
+**Resultado obtenido:** (400 Bad Request):mensaje: "El documento no cumple el esquema de la base de datos"   detalles: El detalle Document failed validation devuelto por el motor de MongoDB. 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/3c7f5d9b-2202-43ee-8c60-277b4c915e72" />
+
+
+**Estado:** ✅
