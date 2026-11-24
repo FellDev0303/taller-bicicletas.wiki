@@ -133,7 +133,7 @@ Para las colecciones Citas, Ordenes de servicio ... se utiliza el valor "http://
 *   **Método:** POST 
 *   **Ruta:** `http://localhost:8080/UAO/apirest/trabajosOrden/`
 *   **Cuerpo (JSON):**
-    ```json
+```json
     {
   "ordenId": "6b051d862a64ae191bf140bf",
   "tecnicoId": "6b04de37974f7a5443c13e1b",
