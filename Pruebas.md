@@ -1323,6 +1323,344 @@
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/73b05a65-9e7f-42b9-a20b-3a42e772025f" />
 
 **Estado:** ✅
+### Pruebas de la colección TrabajosOrden:
+
+### Prueba 1: Proponer trabajo válido con servicio y repuestos
+**Qué valida:** Que la orden exista, tenga diagnóstico registrado, esté en pendiente_autorizacion, que técnico, servicio y repuesto existan en BD y que se calcule automáticamente valorEstimadoPropuesta sumando manoObraEstimada + subtotal de repuestosPrevistos.
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+**Body:**
+```json
+{
+  "ordenId": "6b047119c1400963ddaa03a6",
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "servicio": {
+    "servicioId": "6b04b66764562cf079291f19"
+  },
+  "descripcionIntervencion": "Limpieza dieléctrica, cambio de arnés de sensor de torque y prueba en banco del motor eléctrico",
+  "componente": "Sensor de torque / cableado motor",
+  "manoObraEstimada": 80000,
+  "repuestosPrevistos": [
+    {
+      "repuestoId": "6b04b5b964562cf079291f18",
+      "cantidad": 1
+    }
+  ]
+}
+```
+**Resultado esperado:** 201 Created y el trabajo creado en MongoDB con su `id` generado y `valorEstimadoPropuesta` calculado, autorizacion: null y ejecucion: null
+**Resultado obtenido:** 201 Created.
+```json
+{
+    "id": "6b04b73564562cf079291f1a",
+    "ordenId": "6b047119c1400963ddaa03a6",
+    "tecnicoId": "6b03b55361db348cba15bdd1",
+    "servicio": {
+        "servicioId": "6b04b66764562cf079291f19",
+        "nombre": "Diagnóstico electrónico y reemplazo de arnés de motor e-Bike",
+        "descripcion": "Limpieza dieléctrica de terminales, reemplazo de arnés del sensor de torque del pedalier y verificación de asistencia bajo carga"
+    },
+    "descripcionIntervencion": "Limpieza dieléctrica, cambio de arnés de sensor de torque y prueba en banco del motor eléctrico",
+    "componente": "Sensor de torque / cableado motor",
+    "manoObraEstimada": 80000,
+    "repuestosPrevistos": [
+        {
+            "repuestoId": "6b04b5b964562cf079291f18",
+            "nombre": "Arnés de cableado y conector sensor de torque Specialized Turbo",
+            "especificaciones": "Cableado interno blindado de 4 pines con conector sellado IP67 para motor central Specialized Turbo Vado",
+            "cantidad": 1,
+            "precioUnitarioEstimado": 95000
+        }
+    ],
+    "valorEstimadoPropuesta": 175000,
+    "observaciones": null,
+    "autorizacion": null,
+    "ejecucion": null
+}
+```
+
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/61287dc1-54bd-4d1f-97e6-d81bb760847c" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/522e4855-ae9c-45db-b6fb-2d1c7382e5ce" />
+
+**Estado:** ✅
+
+### Prueba 2: Proponer trabajo personalizado sin servicio de catálogo ni repuestos
+**Qué valida:** Que servicio y repuestosPrevistos sean opcionales, y que valorEstimadoPropuesta sea igual a manoObraEstimada (30000).
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+**Body:**
+```json
+{
+  "ordenId": "6b047119c1400963ddaa03a6",
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "descripcionIntervencion": "Sellado preventivo de carcasa lateral del motor y ajuste de tornillería",
+  "componente": "Carcasa motor eléctrico",
+  "manoObraEstimada": 30000
+}
+```
+**Resultado esperado:** 201 Created y el trabajo guardado con servicio: null, repuestosPrevistos vacío o nulo y valorEstimadoPropuesta: 30000
+**Resultado obtenido:** 201 Created y el valorEstimadoPropuesta: 30000.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/2ddbac6c-0cea-4d46-8d3d-ab856aa8142d" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/d89ba75c-68dd-49ac-b0e3-0e2d94b439d9" />
+
+
+**Estado:** ✅
+
+### Prueba 3: 
+**Qué valida:** la regla de negocio que impide proponer intervenciones cuando la ordenServicio aún está en estado recibida y no cuenta con hallazgos de diagnóstico registrados.
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+**Body:**
+```json
+{
+  "ordenId": "6b047333c1400963ddaa03a7",
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "descripcionIntervencion": "Ajuste general de frenos",
+  "componente": "Frenos",
+  "manoObraEstimada": 25000
+}
+```
+**Resultado esperado:** 409 Conflict indicando que la orden debe tener diagnóstico registrado antes de proponer trabajos.
+**Resultado obtenido:** 409 Conflict.
+<img width="987" height="547" alt="image" src="https://github.com/user-attachments/assets/247becfe-451d-4bd0-a287-dc6563aab807" />
+
+**Estado:** ✅
+
+
+### Prueba 4: Validar campos obligatorios al proponer trabajo
+**Qué valida:** el rechazo de peticiones incompletas que omitan campos obligatorios como descripcionIntervencion o manoObraEstimada sobre una orden en pendiente_autorizacion.
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+**Body:**
+```json
+{
+  "ordenId": "6b047119c1400963ddaa03a6",
+  "tecnicoId": "6b03b55361db348cba15bdd1"
+}
+```
+**Resultado esperado:** 400 Bad Request con el detalle de los campos obligatorios faltantes.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/6068188f-468c-41b7-b6ce-0c0abbf9576f" />
+
+**Estado:** ✅
+
+### Prueba 5: Consultar trabajos asociados a una orden de servicio
+**Qué valida:** la consulta de todos los trabajos propuestos pertenecientes a una ordenServicio específica
+**Petición:** GET `http://localhost:8080/UAO/apirest/trabajosOrden/?ordenId=6b047119c1400963ddaa03a6`
+**Body:** No aplica
+**Resultado esperado:** 200 OK y el listado de trabajos asociados al ordenId enviado con sus subdocumentos (servicio, repuestosPrevistos, autorizacion, ejecucion).
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/8aac4c3d-3d82-4508-8aea-807f44048a0b" />
+
+**Estado:** ✅
+
+### Prueba 6: Buscar trabajo por id
+**Qué valida:** la consulta individual de un trabajo específico utilizando su identificador en MongoDB.
+**Petición:** GET `http://localhost:8080/UAO/apirest/trabajosOrden/6b04b73564562cf079291f1a`
+**Body:** No aplica
+**Resultado esperado:** 200 OK y los datos completos del trabajo cuyo id se envió (id, ordenId, tecnicoId, servicio, repuestosPrevistos, valorEstimadoPropuesta, observaciones, autorizacion y ejecucion).
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/121b9c02-ca7b-47cd-a014-87d709d244f7" />
+
+**Estado:** ✅
+
+### Prueba 7: Autorizar trabajo propuesto por el cliente 
+**Qué valida:** que el cliente dueño de la ordenServicio (en estado pendiente_autorizacion) pueda aprobar un trabajo propuesto, poblando el subdocumento autorizacion (que previamente estaba en null).
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04b73564562cf079291f1a/autorizacion`
+**Body:**
+```json
+{
+  "usuarioId": "6b03a6a061db348cba15bdce",
+  "decision": "autorizado",
+  "comentarios": "Autorizo el cambio del arnés y la revisión eléctrica"
+}
+```
+**Resultado esperado:** 200 OK y el trabajo actualizado con autorizacion.decision: "autorizado", fecha y comentarios. 
+**Resultado obtenido:** 200 OK y actualización de autorizacion.decision en el documento de la base de datos.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/be1fa5c4-b774-4223-a675-2cba65ddad5c" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/83e40000-7ddd-4e63-bbf3-5bc76f8844bd" />
+
+**Estado:** ✅
+
+### Prueba 8: Rechazar trabajo propuesto por el cliente
+**Qué valida:** que el cliente dueño de la ordenServicio (en estado pendiente_autorizacion) pueda rechazar un trabajo propuesto, dejando constancia en autorizacion para bloquear su futura ejecución.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04bfa4e39afd33b805243c/autorizacion`
+**Body:**
+```json
+{
+  "usuarioId": "6b03a6a061db348cba15bdce",
+  "decision": "rechazado",
+  "comentarios": "No autorizo esta intervención adicional por ahora"
+}
+```
+**Resultado esperado:** 200 OK y el trabajo actualizado con autorizacion.decision: "rechazado".
+**Resultado obtenido:** 200 OK y cambio del documento en la base de datos
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/5db647c7-bc74-4dbd-85ea-2ae3e0b08f75" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/a0afbe7c-5156-490f-be9a-564b2d0cb7f4" />
+
+**Estado:** ✅
+
+### Prueba 9: Proponer intervención adicional durante la reparación
+**Qué valida:** que si durante la reparación se identifica una intervención adicional mientras la ordenServicio está en estado en_ejecucion, pueda incorporarse como un nuevo trabajo pendiente de autorización (autorizacion: null, ejecucion: null).
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+**Body:**
+```json
+{
+  "ordenId": "6b04b173b3bb99279ed86344",
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "descripcionIntervencion": "Reemplazo de tornillería de soporte de cadena detectada con desgaste durante la reparación",
+  "componente": "Soporte cadena",
+  "manoObraEstimada": 10000
+}
+```
+**Resultado esperado:** 201 Created con autorizacion: null y ejecucion: null, quedando sujeto a autorización del cliente antes de poder ejecutarse.
+**Resultado obtenido:** 201 Created.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/ce9ea9db-87a0-4e97-86b1-268b1c748009" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/382238c5-113d-4ebf-862a-0dbd9a0b0762" />
+
+**Estado:** ✅
+
+### Prueba 10: Intentar proponer trabajo cuando la orden está cancelada
+**Qué valida:** que no se permitan nuevas propuestas de trabajo cuando la ordenServicio ya salió del flujo activo en estado cancelada (con diagnóstico previo).
+**Petición:** POST `http://localhost:8080/UAO/apirest/trabajosOrden/`
+**Body:**
+```json
+{
+  "ordenId": "6b04e354974f7a5443c13e1e",
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "descripcionIntervencion": "Intervención en orden cancelada",
+  "componente": "Frenos",
+  "manoObraEstimada": 25000
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo se pueden proponer trabajos cuando la orden está en estado 'pendiente_autorizacion' o 'en_ejecucion'.
+**Resultado obtenido:** 409 Conflict.
+<img width="1212" height="642" alt="image" src="https://github.com/user-attachments/assets/47ffecf8-d8c4-4f6b-87e9-010f19a13586" />
+
+**Estado:** ✅
+
+### Prueba 11: Intentar autorizar o rechazar un trabajo que ya tiene decisión
+**Qué valida:** que el endpoint bloquee la sobrescritura de una decisión ya registrada en autorizacion cuando el subdocumento ya no es null, garantizando la trazabilidad de la respuesta del cliente.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04b73564562cf079291f1a/autorizacion`
+**Body:**
+```json
+{
+  "usuarioId": "6b03a6a061db348cba15bdce",
+  "decision": "rechazado",
+  "comentarios": "Intento de sobrescribir decisión previa"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que el trabajo ya tiene una decisión de autorización registrada.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/85f137d0-0cf3-4797-8f41-29120bdef1c4" />
+
+**Estado:** ✅
+
+### Prueba 12: Intentar autorizar trabajo con un usuario que no es el cliente de la orden
+**Qué valida:** que únicamente el cliente propietario de la orden pueda autorizar o rechazar trabajos, bloqueando al coordinador, al técnico o a otro cliente. 
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04db5376c7711aa3eaaf64/autorizacion`
+**Body:**
+```json
+{
+  "usuarioId": "6b0404b6d9c9024c3ff7452d",
+  "decision": "autorizado",
+  "comentarios": "Intento de aprobación desde un rol distinto al cliente dueño"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo el cliente propietario de la orden puede autorizar o rechazar trabajos.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/5970c351-f8ba-4078-8476-61d65ca8cd6a" />
+
+**Estado:** ✅
+
+### Prueba 13: Intentar ejecutar un trabajo autorizado antes de iniciar la orden
+**Qué valida:** que un trabajo con autorizacion.decision: "autorizado" no pueda iniciar su ejecucion mientras su ordenServicio siga en estado pendiente_autorizacion.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04b73564562cf079291f1a/ejecucion`
+**Body:**
+```json
+{
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "fechaInicio": "2026-11-23T19:00:00",
+  "estado": "en_curso",
+  "descripcionRealizada": "Intento de iniciar ejecución antes de pasar la orden a en_ejecucion"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo se pueden ejecutar trabajos cuando la orden está en estado 'en_ejecucion'.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/3463dde6-981b-45fa-aa0d-a192e8fa2c93" />
+
+**Estado:** ✅
+
+### Prueba 14: Intentar ejecutar un trabajo rechazado
+**Qué valida:** la regla de negocio principal de que únicamente los trabajos autorizados pueden ejecutarse, bloqueando trabajos con autorizacion.decision: "rechazado" aunque la orden esté en en_ejecucion.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04db5376c7711aa3eaaf64/ejecucion`
+**Body:**
+```json
+{
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "fechaInicio": "2026-11-23T19:05:00",
+  "estado": "en_curso",
+  "descripcionRealizada": "Intento de ejecutar trabajo rechazado por el cliente"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo los trabajos autorizados pueden ejecutarse.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/d277076f-4706-4c27-a8e8-eb600135ed30" />
+
+**Estado:** ✅
+
+### Prueba 15: Intentar ejecutar un trabajo sin decisión del cliente
+**Qué valida:** que un trabajo propuesto (incluyendo intervenciones adicionales en en_ejecucion) cuyo subdocumento autorizacion es null no pueda ejecutarse sin aprobación previa.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04ecf976c7711aa3eaaf65/ejecucion`
+**Body:**
+```json
+{
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "fechaInicio": "2026-11-23T19:10:00",
+  "estado": "en_curso",
+  "descripcionRealizada": "Intento de ejecutar trabajo pendiente de autorización"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo los trabajos autorizados pueden ejecutarse.
+**Resultado obtenido:** 409 Conflict indicando que solo los trabajos autorizados pueden ejecutarse.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/3db7d7e9-24c3-477a-afd8-7444365f7290" />
+
+**Estado:** ✅
+
+### Prueba 16: Iniciar ejecución de un trabajo autorizado con su ordenServicio en_curso
+**Qué valida:** que el técnico asignado pueda iniciar un trabajo autorizado cuando la ordenServicio está en estado en_ejecucion, poblando el subdocumento ejecucion.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04ecf976c7711aa3eaaf65/ejecucion`
+**Body:**
+```json
+{
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "fechaInicio": "2026-11-23T19:15:00",
+  "estado": "en_curso",
+  "descripcionRealizada": "lubricación adicional de la cadena"
+}
+```
+**Resultado esperado:** 200 OK con ejecucion.estado: "en_curso" y fechaInicio registrada.
+**Resultado obtenido:** 200 OK. 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/4dd42da9-4509-484c-931e-120932e5cea7" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/25bf7ac4-fed4-4537-b5b5-78b08df757d8" />
+
+**Estado:** ✅
+
+### Prueba 17: Finalizar ejecución de un trabajo autorizado
+**Qué valida:** el cierre de la ejecución de un trabajo autorizado sobre una orden en en_ejecucion, registrando fechaFinalizacion.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/trabajosOrden/6b04ecf976c7711aa3eaaf65/ejecucion`
+**Body:**
+```json
+{
+  "tecnicoId": "6b03b55361db348cba15bdd1",
+  "fechaInicio": "2026-11-24T00:15:00",
+  "fechaFinalizacion": "2026-11-24T00:15:30",
+  "estado": "finalizado",
+  "descripcionRealizada": "lubricación exitosa de la cadena para mejor rendimiento y duración"
+}
+```
+**Resultado esperado:** 200 OK con ejecucion.estado: "finalizado" y fechaFinalizacion registrada
+**Resultado obtenido:** 200 OK
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/91967d43-e57d-4da2-b339-e80d01dc9eb1" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/14fcfcc3-1792-4692-893f-14d90d09993a" />
+
+**Estado:** ✅
 
 
 ### Pruebas de manejo de excepciones: 
