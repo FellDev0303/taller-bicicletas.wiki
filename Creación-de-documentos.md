@@ -128,3 +128,27 @@ Para las colecciones Citas, Ordenes de servicio ... se utiliza el valor "http://
       }
     }
     ```
+
+### 7. Colección Trabajo Ordenes
+*   **Método:** POST 
+*   **Ruta:** `http://localhost:8080/UAO/apirest/trabajosOrden/`
+*   **Cuerpo (JSON):**
+    ```json
+    {
+  "ordenId": "6b051d862a64ae191bf140bf",
+  "tecnicoId": "6b04de37974f7a5443c13e1b",
+  "servicio": {
+    "servicioId": "6b051cfe2a64ae191bf140be"
+  },
+  "descripcionIntervencion": "Cambio de cadena 12v y calibración de cambios",
+  "componente": "Transmisión",
+  "manoObraEstimada": 55000,
+  "repuestosPrevistos": [
+    {
+      "repuestoId": "6b051c722a64ae191bf140bc",
+      "cantidad": 1
+    }
+  ],
+  "observaciones": "Prioridad alta"
+}
+    ```
