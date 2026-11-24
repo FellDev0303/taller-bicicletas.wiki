@@ -152,3 +152,5 @@ A continuación se presenta 1 ejemplo para crear un documento en cada colección
   "observaciones": "Prioridad alta"
 }
 ```
+
+### 8. Colección Revision Entrega y Entrega:
