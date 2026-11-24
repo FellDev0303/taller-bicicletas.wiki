@@ -561,3 +561,5 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
     }
   }
 ]
+
+### Consultas de la coleccion Revisión de entrega y entrega:
