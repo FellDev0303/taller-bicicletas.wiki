@@ -1,7 +1,7 @@
 A continuación se presenta 1 ejemplo para crear un documento en cada colección:
-se debe tener en cuenta que para mayor facilidad de trabajo se estableció la variable {{baseUrl}} que acorta la ruta, el valor de la variable es "http://localhost:8080/" para la colección Usuarios,Bicicletas,Servicios y Repuestos.
-Para las colecciones Citas, Ordenes de servicio ... se utiliza el valor "http://localhost:8080//UAO/apirest"
-
+*se debe tener en cuenta que para mayor facilidad de trabajo se estableció la variable {{baseUrl}} que acorta la ruta, el valor de la variable es "http://localhost:8080/" para la colección Usuarios,Bicicletas,Servicios y Repuestos.
+*Para las colecciones Citas, Ordenes de servicio ... se utiliza el valor "http://localhost:8080//UAO/apirest"
+*En casos concretos se dispone de la ruta completa para mejor entendimiento
 ### 1. Colección: Usuarios
 *   **Método:** POST
 *   **Ruta:** `{{baseUrl}}/UAO/apirest/usuarios/`
