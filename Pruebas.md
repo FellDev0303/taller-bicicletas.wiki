@@ -335,7 +335,7 @@
 
 **Estado:** ✅
 
-###Pruebas de la colección Servicios:
+### Pruebas de la colección Servicios:
 
 ### Prueba 1: Crear servicio válido (con tareas habituales)
 **Qué valida:** el registro de un servicio del catálogo con su documento embebido de tareas habituales.
@@ -919,7 +919,7 @@
 **Estado:** ✅
 
 
-###Pruebas de la colección Ordenes de servicio:
+### Pruebas de la colección Ordenes de servicio:
 
 ### Prueba 1: Crear orden de servicio sin cita previa (recepción directa)
 **Qué valida:** que se pueda registrar una orden de servicio directamente cuando el cliente llega sin cita previa, guardando los datos de recepción, los datos históricos de la bicicleta, el estado inicial "recibida" y el primer registro en historialEstados
