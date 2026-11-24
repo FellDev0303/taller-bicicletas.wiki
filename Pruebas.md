@@ -197,11 +197,770 @@
 **Resultado obtenido:** 201 Created. La bicicleta eléctrica se registró correctamente y la respuesta coincidió con el resultado esperado.
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/63d8a2a8-ca37-4491-a286-19cb6348e2cc" />
 <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7228b685-b104-46a0-b4d8-fc81c2c3c57a" />
+
 **Estado:** ✅
 
+### Prueba 2: Registrar bicicleta de montaña con suspensión
+**Qué valida:** el registro de una bicicleta de montaña con sus características específicas, incluyendo la información de la suspensión.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+    "propietarioId": "6b03c21296da86b910fc8ead",
+    "marca": "Rigo bikes",
+    "modelo": "Manzana",
+    "tipo":"montana",
+    "color": "rosado",
+    "numeroSerie": "TRK-MR7-22014",
+    "caracteristicas": {
+        "tamanoMarco": "L",
+        "material": "titanio",
+        "tamanoRueda": "29",
+        "tipoFrenos": "disco hidráulico",
+        "transmision": "1x12",
+        "suspension":{
+            "informacion":"Horquilla RockShox Judy 100 mm",
+            "recorrido":"100"
+        }
+    }
+}
+```
+**Resultado esperado:** 201 Created. La bicicleta queda registrada con sus características y la información de la suspensión.
+**Resultado obtenido:** 201 Created. La bicicleta de montaña se registró correctamente, incluyendo los datos de la suspensión.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 112103" src="https://github.com/user-attachments/assets/f76faf92-7d22-4c28-bd7c-564f45862692" />
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 112202" src="https://github.com/user-attachments/assets/aafd2889-e5f1-4df6-a4a6-aef912c3de3a" />
+
+**Estado:** ✅
+
+### Prueba 3: Registrar bicicleta urbana
+**Qué valida:** el registro de una bicicleta de tipo urbana con sus características correspondientes.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Giant",
+  "modelo": "Escape 3",
+  "tipo": "urbana",
+  "color": "azul",
+  "numeroSerie": "GNT-ES3-04571",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "acero",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "V-brake",
+    "transmision": "3x7"
+  }
+}
+```
+**Resultado esperado:** 201 Created. La bicicleta queda registrada y los campos opcionales que no correspondan aparecen en `null`.
+**Resultado obtenido:** 201 Created. La bicicleta urbana se registró correctamente y los campos opcionales se devolvieron como se esperaba.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 112544" src="https://github.com/user-attachments/assets/b36ee438-2618-4c35-a71c-b676e68d7020" />
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 112727" src="https://github.com/user-attachments/assets/290813db-8740-4b12-b340-2e1adff3aca4" />
+
+**Estado:** ✅
+
+### Prueba 4: Registrar bicicleta de ruta sin número de serie ni transmisión
+**Qué valida:** el registro de una bicicleta de ruta sin los campos opcionales `numeroSerie` y `transmision`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03c21296da86b910fc8ead",
+  "marca": "Scott",
+  "modelo": "Speedster 20",
+  "tipo": "ruta",
+  "color": "blanco",
+  "caracteristicas": {
+    "tamanoMarco": "54 cm",
+    "material": "carbono",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "disco mecánico"
+  }
+}
+```
+**Resultado esperado:** 201 Created. La bicicleta queda registrada, con `numeroSerie` y `transmision` en `null`.
+**Resultado obtenido:** 201 Created. La bicicleta se registró correctamente y los campos omitidos aparecieron en `null`.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 113125" src="https://github.com/user-attachments/assets/531aa2be-cfe5-4fdf-91d5-7b2655d54c79" />
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 113240" src="https://github.com/user-attachments/assets/220a822f-002a-42fa-b519-6049dc6f08df" />
 
 
+**Estado:** ✅
 
+### Prueba 5: Registrar bicicleta sin propietarioId
+**Qué valida:** que no se pueda registrar una bicicleta sin el identificador del propietario.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "marca": "Orbea",
+  "modelo": "Alma H30",
+  "tipo": "montana",
+  "color": "verde",
+  "numeroSerie": "ORB-AH30-11803",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "aluminio",
+    "tamanoRueda": "29",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x9",
+    "suspension": { "informacion": "Horquilla SR Suntour XCT 100 mm", "recorrido": 100 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `propietarioId: El propietario es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema detectó que faltaba el propietario y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 113637" src="https://github.com/user-attachments/assets/459f43a3-7d2b-4653-bb1d-231dd2148b3d" />
+
+**Estado:** ✅
+
+### Prueba 6: Registrar bicicleta con propietarioId inválido
+**Qué valida:** que se rechace un identificador de propietario con formato inválido.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "hola",
+  "marca": "Merida",
+  "modelo": "Crossway 20",
+  "tipo": "urbana",
+  "color": "gris",
+  "numeroSerie": "MRD-CW20-33207",
+  "caracteristicas": {
+    "tamanoMarco": "L",
+    "material": "aluminio",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "disco mecánico",
+    "transmision": "2x8"
+  }
+}```
+**Resultado esperado:** 400 Bad Request, con el detalle `propietarioId: El propietario debe ser un identificador válido`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el identificador inválido y devolvió el detalle esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 114021" src="https://github.com/user-attachments/assets/80362f3a-1c9a-4fc0-956b-3cb9d60aad63" />
+
+**Estado:** ✅
+
+### Prueba 7: Registrar bicicleta con propietarioId vacío
+**Qué valida:** que un identificador de propietario vacío se detecte como dato obligatorio faltante y no válido.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "",
+  "marca": "Cannondale",
+  "modelo": "Synapse Carbon",
+  "tipo": "ruta",
+  "color": "rojo",
+  "numeroSerie": "CND-SYN-77451",
+  "caracteristicas": {
+    "tamanoMarco": "56 cm",
+    "material": "carbono",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "2x11"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con los detalles de que el propietario es obligatorio y debe ser un identificador válido.
+**Resultado obtenido:** 400 Bad Request. El sistema detectó ambas condiciones y devolvió los mensajes esperados.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 114211" src="https://github.com/user-attachments/assets/2d14fff6-8cd2-430c-9175-a4aabf334077" />
+
+**Estado:** ✅
+
+### Prueba 8: Registrar bicicleta sin marca
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `marca`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "modelo": "Aspect 950",
+  "tipo": "montana",
+  "color": "naranja",
+  "numeroSerie": "ASP-950-55213",
+  "caracteristicas": {
+    "tamanoMarco": "S",
+    "material": "aluminio",
+    "tamanoRueda": "27.5",
+    "tipoFrenos": "disco mecánico",
+    "transmision": "3x8",
+    "suspension": { "informacion": "Horquilla RockShox 30 Silver 100 mm", "recorrido": 100 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `marca: La marca es obligatoria`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia de la marca y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 114423" src="https://github.com/user-attachments/assets/1cc1169c-0868-4acd-b599-5faacd1dfb4a" />
+
+**Estado:** ✅
+
+### Prueba 9: Registrar bicicleta sin modelo
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `modelo`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Haibike",
+  "tipo": "electrica",
+  "color": "blanco",
+  "numeroSerie": "HBK-TRK-90821",
+  "caracteristicas": {
+    "tamanoMarco": "L",
+    "material": "aluminio",
+    "tamanoRueda": "27.5",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x10",
+    "bateria": { "capacidadWh": 500.0, "voltajeV": 36.0 },
+    "motor": { "tipo": "trasero", "potenciaW": 250 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `modelo: El modelo es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del modelo y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 114623" src="https://github.com/user-attachments/assets/e6a4fae8-f5d8-4b74-8f67-a8ac8de84ff2" />
+
+**Estado:** ✅
+
+### Prueba 10: Registrar bicicleta sin color
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `color`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Cube",
+  "modelo": "Nature",
+  "tipo": "urbana",
+  "numeroSerie": "CUB-NAT-61034",
+  "caracteristicas": {
+    "tamanoMarco": "S",
+    "material": "aluminio",
+    "tamanoRueda": "28",
+    "tipoFrenos": "V-brake",
+    "transmision": "1x8"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `color: El color es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del color y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 114816" src="https://github.com/user-attachments/assets/1f628acc-7bfb-4b9b-b667-31b68d635379" />
+
+**Estado:** ✅
+
+### Prueba 11: Registrar bicicleta sin tipo
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `tipo`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Bianchi",
+  "modelo": "Via Nirone",
+  "color": "celeste",
+  "numeroSerie": "BNC-VN-20987",
+  "caracteristicas": {
+    "tamanoMarco": "52 cm",
+    "material": "aluminio",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "caliper",
+    "transmision": "2x10"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `tipo: El tipo es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del tipo y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 114951" src="https://github.com/user-attachments/assets/4f4a2853-afbe-4eb7-bd17-6c407fb85601" />
+
+**Estado:** ✅
+
+### Prueba 12: Registrar bicicleta con marca compuesta solo por espacios
+**Qué valida:** que no se acepte una marca cuyo valor contiene únicamente espacios en blanco.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "   ",
+  "modelo": "Domane AL 2",
+  "tipo": "ruta",
+  "color": "azul oscuro",
+  "numeroSerie": "DMN-AL2-48120",
+  "caracteristicas": {
+    "tamanoMarco": "58 cm",
+    "material": "aluminio",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "disco mecánico",
+    "transmision": "2x8"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `marca: La marca es obligatoria`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el valor compuesto por espacios y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 115435" src="https://github.com/user-attachments/assets/ef3e21e6-a841-47cc-b5ed-4cc156cfe91a" />
+
+**Estado:** ✅
+
+### Prueba 13: Registrar bicicleta con tipo no permitido
+**Qué valida:** que se rechacen los tipos de bicicleta que no están entre los valores permitidos.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Xiaomi",
+  "modelo": "Mi Electric Scooter 3",
+  "tipo": "patineta",
+  "color": "negro",
+  "numeroSerie": "XMI-S3-70555",
+  "caracteristicas": {
+    "tamanoMarco": "unico",
+    "material": "aluminio",
+    "tamanoRueda": "8.5",
+    "tipoFrenos": "tambor",
+    "bateria": { "capacidadWh": 275.0, "voltajeV": 36.0 },
+    "motor": { "tipo": "trasero", "potenciaW": 300 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `tipo: El tipo debe ser urbana, ruta, montana o electrica`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el tipo no permitido y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 120042" src="https://github.com/user-attachments/assets/aeecc089-ddf6-46a4-9d18-543b65da2c9b" />
+
+**Estado:** ✅
+
+### Prueba 14: Registrar bicicleta sin características
+**Qué valida:** que no se pueda registrar una bicicleta sin el objeto `caracteristicas`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Raleigh",
+  "modelo": "Classic",
+  "tipo": "urbana",
+  "color": "beige",
+  "numeroSerie": "RLG-CL-84402"
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas: Las características son obligatorias`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó que faltaban las características y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 120707" src="https://github.com/user-attachments/assets/47f20070-fb2d-49cd-a987-90a7f21ce458" />
+
+**Estado:** ✅
+
+### Prueba 15: Registrar bicicleta con características vacías
+**Qué valida:** que se identifiquen los campos obligatorios faltantes cuando el objeto `caracteristicas` está vacío.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "BMC",
+  "modelo": "Roadmachine",
+  "tipo": "ruta",
+  "color": "negro mate",
+  "numeroSerie": "BMC-RM-15309",
+  "caracteristicas": {
+    
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con cuatro detalles que indican que son obligatorios el tamaño del marco, el material, el tamaño de rueda y el tipo de frenos.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó los cuatro campos faltantes y devolvió los detalles esperados.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 120902" src="https://github.com/user-attachments/assets/50c7694b-beaf-41e2-b037-e096ffa72eac" />
+
+**Estado:** ✅
+
+### Prueba 16: Registrar bicicleta sin tamaño de marco
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `tamanoMarco`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Venzo",
+  "modelo": "Thorn",
+  "tipo": "montana",
+  "color": "amarillo",
+  "numeroSerie": "VNZ-TH-90214",
+  "caracteristicas": {
+    "material": "aluminio",
+    "tamanoRueda": "27.5",
+    "tipoFrenos": "disco mecánico",
+    "transmision": "3x7",
+    "suspension": { "informacion": "Horquilla Suntour XCM 80 mm", "recorrido": 80 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas.tamanoMarco: El tamaño del marco es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del tamaño del marco y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 121058" src="https://github.com/user-attachments/assets/92bb1a71-9d48-46de-80ae-5681b6558194" />
+
+**Estado:** ✅
+
+### Prueba 17: Registrar bicicleta sin material
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `material`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Felt",
+  "modelo": "FR30",
+  "tipo": "ruta",
+  "color": "negro",
+  "numeroSerie": "FLT-FR30-66731",
+  "caracteristicas": {
+    "tamanoMarco": "54 cm",
+    "tamanoRueda": "700c",
+    "tipoFrenos": "caliper",
+    "transmision": "2x9"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas.material: El material es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del material y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 121256" src="https://github.com/user-attachments/assets/68172501-fb31-4be2-84f7-8c1414d8e044" />
+
+**Estado:** ✅
+
+### Prueba 18: Registrar bicicleta sin tamaño de rueda
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `tamanoRueda`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Lapierre",
+  "modelo": "Overvolt Trekking 4.4",
+  "tipo": "electrica",
+  "color": "verde",
+  "numeroSerie": "LPR-OV44-52390",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "aluminio",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x11",
+    "bateria": { "capacidadWh": 500.0, "voltajeV": 36.0 },
+    "motor": { "tipo": "central", "potenciaW": 250 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas.tamanoRueda: El tamaño de rueda es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del tamaño de rueda y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 121510" src="https://github.com/user-attachments/assets/81bd1df2-6eae-40c0-8bba-42bb25da1994" />
+
+**Estado:** ✅
+
+### Prueba 19: Registrar bicicleta sin tipo de frenos
+**Qué valida:** que no se pueda registrar una bicicleta sin el campo obligatorio `tipoFrenos`.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Schwinn",
+  "modelo": "Searcher 3",
+  "tipo": "urbana",
+  "color": "morado",
+  "numeroSerie": "SCH-SR3-40718",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "acero",
+    "tamanoRueda": "700c",
+    "transmision": "7 velocidades"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas.tipoFrenos: El tipo de frenos es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del tipo de frenos y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 121659" src="https://github.com/user-attachments/assets/89a62531-3474-416a-953d-183253ce5e87" />
+
+**Estado:** ✅
+
+### Prueba 20: Registrar bicicleta de montaña con suspensión vacía
+**Qué valida:** que se validen los campos obligatorios de la suspensión al registrar una bicicleta de montaña.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Norco",
+  "modelo": "Storm 3",
+  "tipo": "montana",
+  "color": "azul",
+  "numeroSerie": "NRC-ST3-27655",
+  "caracteristicas": {
+    "tamanoMarco": "XL",
+    "material": "aluminio",
+    "tamanoRueda": "29",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x11",
+    "suspension": {}
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con dos detalles que indican que la información y el recorrido de la suspensión son obligatorios.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó los dos datos faltantes de la suspensión y devolvió los mensajes esperados.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 121849" src="https://github.com/user-attachments/assets/ebc5418f-debf-4db6-9904-613370db2c1a" />
+
+**Estado:** ✅
+
+### Prueba 21: Registrar bicicleta eléctrica con batería sin voltaje
+**Qué valida:** que no se pueda registrar una bicicleta eléctrica cuando falta el voltaje obligatorio de la batería.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Moustache",
+  "modelo": "Friday 28",
+  "tipo": "electrica",
+  "color": "rojo",
+  "numeroSerie": "MST-FR28-93140",
+  "caracteristicas": {
+    "tamanoMarco": "L",
+    "material": "aluminio",
+    "tamanoRueda": "28",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x10",
+    "bateria": { "capacidadWh": 625.0 },
+    "motor": { "tipo": "central", "potenciaW": 250 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas.bateria.voltajeV: El voltaje de la batería es obligatorio`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia del voltaje de la batería y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 122103" src="https://github.com/user-attachments/assets/be1fc17e-7812-4620-b7ae-6d960bb8c606" />
+
+**Estado:** ✅
+
+### Prueba 22: Registrar bicicleta eléctrica con motor sin potencia
+**Qué valida:** que no se pueda registrar una bicicleta eléctrica cuando falta la potencia obligatoria del motor.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Rockrider",
+  "modelo": "E-ST 500",
+  "tipo": "electrica",
+  "color": "negro",
+  "numeroSerie": "RKR-E500-18827",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "aluminio",
+    "tamanoRueda": "27.5",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x9",
+    "bateria": { "capacidadWh": 504.0, "voltajeV": 36.0 },
+    "motor": { "tipo": "central" }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el detalle `caracteristicas.motor.potenciaW: La potencia del motor es obligatoria`.
+**Resultado obtenido:** 400 Bad Request. El sistema identificó la ausencia de la potencia del motor y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 122352" src="https://github.com/user-attachments/assets/05ae99ee-e6b0-44e6-9621-337656fe5ff0" />
+
+**Estado:** ✅
+
+### Prueba 23: Registrar bicicleta con propietario de rol técnico
+**Qué valida:** que no se pueda asociar una bicicleta a un usuario cuyo rol sea diferente al de cliente.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03b55361db348cba15bdd1",
+  "marca": "GW",
+  "modelo": "Shark",
+  "tipo": "montana",
+  "color": "negro",
+  "numeroSerie": "GW-SHK-44891",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "aluminio",
+    "tamanoRueda": "27.5",
+    "tipoFrenos": "disco mecánico",
+    "transmision": "3x7",
+    "suspension": { "informacion": "Horquilla de resorte 80 mm", "recorrido": 80 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el mensaje `El propietario debe ser un usuario con rol cliente`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el registro porque el propietario no tiene el rol requerido y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 122851" src="https://github.com/user-attachments/assets/272ae8dd-f82e-4aee-a5a8-2077170bce9d" />
+
+**Estado:** ✅
+
+### Prueba 24: Registrar bicicleta con propietario inexistente
+**Qué valida:** que no se pueda registrar una bicicleta cuando el identificador corresponde a un propietario que no existe.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "000000000000000000000000",
+  "marca": "Trek",
+  "modelo": "Powerfly 5",
+  "tipo": "electrica",
+  "color": "azul marino",
+  "numeroSerie": "TRK-PF5-72056",
+  "caracteristicas": {
+    "tamanoMarco": "L",
+    "material": "aluminio",
+    "tamanoRueda": "29",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x10",
+    "bateria": { "capacidadWh": 625.0, "voltajeV": 36.0 },
+    "motor": { "tipo": "central", "potenciaW": 250 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el mensaje `El propietario no existe`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el registro porque el propietario no existe y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 122536" src="https://github.com/user-attachments/assets/67b1aa39-fd60-493a-b506-e406fe794a62" />
+
+**Estado:** ✅
+
+### Prueba 25: Registrar bicicleta con propietario de rol coordinador
+**Qué valida:** que no se pueda asociar una bicicleta a un usuario con rol coordinador, es decir, diferente al de cliente.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03b5f161db348cba15bdd2",
+  "marca": "GW",
+  "modelo": "Shark",
+  "tipo": "montana",
+  "color": "negro",
+  "numeroSerie": "GW-SHK-44891",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "aluminio",
+    "tamanoRueda": "27.5",
+    "tipoFrenos": "disco mecánico",
+    "transmision": "3x7",
+    "suspension": { "informacion": "Horquilla de resorte 80 mm", "recorrido": 80 }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el mensaje `El propietario debe ser un usuario con rol cliente`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el registro porque el propietario no tiene el rol requerido y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 123200" src="https://github.com/user-attachments/assets/523ecec7-9a71-4bdb-9bce-e73dbeabf20e" />
+
+**Estado:** ✅
+
+### Prueba 26: Registrar bicicleta de montaña sin suspensión
+**Qué valida:** que se exija la información de suspensión para registrar una bicicleta de montaña.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Kona",
+  "modelo": "Fire Mountain",
+  "tipo": "montana",
+  "color": "morado",
+  "numeroSerie": "KON-FM-35162",
+  "caracteristicas": {
+    "tamanoMarco": "M",
+    "material": "cromoly",
+    "tamanoRueda": "26",
+    "tipoFrenos": "V-brake",
+    "transmision": "1x8"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el mensaje `Una bicicleta de montaña requiere suspension`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el registro porque la bicicleta de montaña no incluye suspensión y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 123436" src="https://github.com/user-attachments/assets/a26ddcb1-7f2b-4b02-9a8c-c6bd74395996" />
+
+**Estado:** ✅
+
+### Prueba 27: Registrar bicicleta eléctrica sin batería ni motor
+**Qué valida:** que no se pueda registrar una bicicleta eléctrica cuando faltan tanto la batería como el motor.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Cube",
+  "modelo": "Kathmandu Hybrid One",
+  "tipo": "electrica",
+  "color": "gris",
+  "numeroSerie": "CUB-KHO-60213",
+  "caracteristicas": {
+    "tamanoMarco": "XL",
+    "material": "aluminio",
+    "tamanoRueda": "28",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x10"
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el mensaje `Una bicicleta eléctrica requiere bateria y motor`.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el registro por la ausencia de la batería y el motor, y devolvió el mensaje esperado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 123657" src="https://github.com/user-attachments/assets/23eca4c9-6d81-4ded-bdab-03cdb000ffda" />
+
+**Estado:** ✅
+
+### Prueba 28: Enviar texto en un campo que requiere un número
+**Qué valida:** que se rechacen valores de texto cuando se espera un dato numérico en el campo `recorrido` de la suspensión.
+**Petición:** POST `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:**
+```json
+{
+  "propietarioId": "6b03a6a061db348cba15bdce",
+  "marca": "Cannondale",
+  "modelo": "Trail 5",
+  "tipo": "montana",
+  "color": "verde lima",
+  "numeroSerie": "CND-TR5-56023",
+  "caracteristicas": {
+    "tamanoMarco": "L",
+    "material": "aluminio",
+    "tamanoRueda": "29",
+    "tipoFrenos": "disco hidráulico",
+    "transmision": "1x9",
+    "suspension": { "informacion": "Horquilla SR Suntour XCT 100 mm", "recorrido": "abc" }
+  }
+}
+```
+**Resultado esperado:** 400 Bad Request, con el formato de error predeterminado de Spring.
+**Resultado obtenido:** 400 Bad Request. El sistema rechazó el valor de texto enviado en el campo numérico y devolvió la respuesta de error esperada.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 124115" src="https://github.com/user-attachments/assets/15daa5e6-b59f-45f9-ad66-406967efe8ac" />
+
+**Estado:** ✅
+
+### Prueba 29: Consultar todas las bicicletas creadas exitosamente
+**Qué valida:** que el sistema devuelva todas las bicicletas registradas.
+**Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK, con la lista de las bicicletas registradas.
+**Resultado obtenido:** 200 OK. El sistema devolvió un arreglo JSON con las bicicletas creadas, incluyendo la Specialized Turbo Vado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 124701" src="https://github.com/user-attachments/assets/eb673625-b212-4669-98c2-ddc9461320e4" />
+
+**Estado:** ✅
+
+### Prueba 30: Consultar bicicletas de Ana por su propietarioId
+**Qué valida:** que el sistema devuelva las bicicletas asociadas a un propietario al consultar por su `propietarioId`.
+**Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/?propietarioId=6b03a6a061db348cba15bdce`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK, con la lista de las bicicletas asociadas al propietario indicado.
+**Resultado obtenido:** 200 OK. El sistema devolvió las bicicletas del propietario, entre ellas la Specialized Turbo Vado y la Giant, asociadas al `propietarioId` consultado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 125131" src="https://github.com/user-attachments/assets/c82452bc-ac38-4f05-8c94-46a4add2653f" />
+
+**Estado:** ✅
+
+### Prueba 31: Consultar bicicleta por su id
+**Qué valida:** que el sistema devuelva una bicicleta específica al consultarla por su `id`.
+**Petición:** GET `http://localhost:8080/UAO/apirest/bicicletas/6b03c1f896da86b910fc8eac`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK, con la bicicleta correspondiente al `id` indicado.
+**Resultado obtenido:** 200 OK. El sistema devolvió un único objeto con la bicicleta Specialized Turbo Vado y el `id` consultado.
+<img width="500" height="500" alt="Captura de pantalla 2026-11-23 125502" src="https://github.com/user-attachments/assets/f9f10578-4290-4bca-9e9c-d5107c982264" />
+
+**Estado:** ✅
 
 ### Pruebas de la colección Repuestos:
 ### Prueba 1: Crear repuesto válido
