@@ -333,7 +333,8 @@
     "tipoFrenos": "disco mecánico",
     "transmision": "2x8"
   }
-}```
+}
+```
 **Resultado esperado:** 400 Bad Request, con el detalle `propietarioId: El propietario debe ser un identificador válido`.
 **Resultado obtenido:** 400 Bad Request. El sistema rechazó el identificador inválido y devolvió el detalle esperado.
 <img width="500" height="500" alt="Captura de pantalla 2026-11-23 114021" src="https://github.com/user-attachments/assets/80362f3a-1c9a-4fc0-956b-3cb9d60aad63" />
