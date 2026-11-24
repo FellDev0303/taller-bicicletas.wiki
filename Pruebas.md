@@ -2422,6 +2422,415 @@
 
 **Estado:** ✅
 
+### Pruebas del flujo Revisión de Entrega y Entrega (OrdenesServicio):
+### Prueba 1: Intentar registrar revisión de entrega cuando la orden no está en `en_ejecucion`
+**Qué valida:** que no se pueda realizar la revisión técnica de salida si la orden aún se encuentra en estados previos (`recibida`, `en_diagnostico`, `pendiente_autorizacion`) o cancelada.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b047119c1400963ddaa03a6/revisionEntrega`
+**Body:**
+```json
+{
+  "usuarioId": "6b03b55361db348cba15bdd1",
+  "puntosVerificados": [
+    {
+      "punto": "Prueba de asistencia del motor en banco",
+      "resultado": "OK"
+    }
+  ],
+  "aprobada": true,
+  "recomendaciones": "Sin observaciones"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo se puede registrar la revisión de entrega cuando la orden está en estado `'en_ejecucion'`.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/2ee78c3f-8221-4ec3-a24d-41ee2aada08e" />
+
+**Estado:** ✅
+
+### Prueba 2: Intentar registrar revisión de entrega con trabajos pendientes de autorización
+**Qué valida:** que el sistema bloquee la revisión de entrega mientras existan trabajos propuestos cuyo subdocumento `autorizacion` siga en `null` (sin decisión del cliente).
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/revisionEntrega`
+**Body:**
+```json
+{
+  "usuarioId": "6b03b55361db348cba15bdd1",
+  "puntosVerificados": [
+    {
+      "punto": "Verificación final de los frenos nuevos",
+      "resultado": "OK"
+    }
+  ],
+  "aprobada": true,
+  "recomendaciones": "Pendiente decisión del cliente sobre intervención adicional"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que no se puede realizar la revisión de entrega porque existen trabajos pendientes de autorización por el cliente.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/afe2f69b-cc56-4854-8244-cde18fafba92" />
+
+**Estado:** ✅
+
+### Prueba 3: Intentar registrar revisión de entrega con trabajos autorizados sin finalizar
+**Qué valida:** la regla de negocio de que una orden no puede pasar a `lista_entrega` ni aprobar su revisión mientras exista algún trabajo con `autorizacion.decision: "autorizado"` cuya ejecución no esté en estado `finalizado`.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/revisionEntrega`
+**Body:**
+```json
+{
+  "usuarioId": "6b03b55361db348cba15bdd1",
+  "puntosVerificados": [
+    {
+      "punto": "Pedales",
+      "resultado": "OK"
+    }
+  ],
+  "aprobada": true,
+  "recomendaciones": "Mantener limpieza constante para evitar deterioro temprano"
+}
+```
+**Resultado esperado:** 409 Conflict indicando que no se puede realizar la revisión de entrega porque existen trabajos autorizados sin finalizar.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/fca49a99-d483-4c64-adf3-c7691b5d6456" />
+
+**Estado:** ✅
+
+### Prueba 4: Intentar registrar revisión de entrega con un usuario sin permisos (cliente o técnico no asignado)
+**Qué valida:** que únicamente el coordinador o un técnico asignado a la orden puedan registrar la revisión de entrega.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/revisionEntrega`
+**Body:**
+```json
+
+```
+**Resultado esperado:** 409 Conflict indicando que solo un coordinador o un técnico asignado a la orden puede registrar la revisión de entrega.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/73276c26-bb5f-4722-a0fb-3ce1f01912c7" />
+
+**Estado:** ✅
+
+### Prueba 5: Registrar revisión de entrega NO aprobada (`aprobada: false`)
+**Qué valida:** que cuando la revisión de calidad detecta fallos (`aprobada: false`), se guarde el subdocumento `revisionEntrega` con los puntos verificados y observaciones, pero la orden permanezca en estado `en_ejecucion` sin pasar a `lista_entrega`.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/revisionEntrega` 
+**Body:**
+```json
+{
+  "usuarioId": "6b03b55361db348cba15bdd1",
+  "puntosVerificados": [
+    {
+      "punto": "Prueba general",
+      "resultado": "cumple"
+    }
+  ],
+  "aprobada": "false",
+  "recomendaciones": "Ajustar recorrido de maneta de freno trasero antes de liberar para entrega"
+}
+```
+**Resultado esperado:** 200 OK con `revisionEntrega.aprobada: false` y la orden manteniéndose en `estado: "en_ejecucion"`.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/3502aad5-0ce7-4405-a647-477a942270c8" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/e02ddf9f-570d-42e4-abfb-2bb303236614" />
+
+**Estado:** ✅
+
+### Prueba 6: Intentar registrar la entrega final cuando la orden aún no está en `lista_entrega`
+**Qué valida:** que no se pueda entregar la bicicleta al cliente mientras la orden siga en `en_ejecucion` o sin una revisión de entrega aprobada.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/entrega`
+**Body:**
+```json
+{
+  "usuarioId":"6b03b5f161db348cba15bdd2",
+  "confirmacionRecepcionCliente": true
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo se puede registrar la entrega cuando la orden está en estado `'lista_entrega'`.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/9f459ad6-2d70-4d72-8605-3ec2265c3b07" />
+
+**Estado:** ✅
+
+### Prueba 7: Registrar revisión de entrega APROBADA (`aprobada: true`)
+**Qué valida:** que una vez todos los trabajos autorizados están en `finalizado` (ignorando los rechazados) y la revisión de salida es aprobada (`aprobada: true`), el sistema guarde `revisionEntrega` y cambie automáticamente el estado de la orden a `lista_entrega`, registrándolo en `historialEstados`.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/revisionEntrega` 
+**Body:**
+```json
+{
+  "usuarioId": "6b03b55361db348cba15bdd1",
+  "puntosVerificados": [
+    {
+      "punto": "Cadena nueva",
+      "resultado": "cumple"
+    },
+    {
+      "punto": "Cambio de pedales",
+      "resultado": "cumple"
+    }
+  ],
+  "aprobada": true,
+  "recomendaciones": "Realizar revisiones periódicas a la cadena y a los pedales"
+}
+```
+**Resultado esperado:** 200 OK con `revisionEntrega.aprobada: true`, cambio automático a `estado: "lista_entrega"` y nueva entrada en `historialEstados`.
+**Resultado obtenido:** 200 OK.
+```json
+{
+    "id": "6b04b173b3bb99279ed86344",
+    "clienteId": "6b03c21296da86b910fc8ead",
+    "bicicleta": {
+        "bicicletaId": "6b03c26196da86b910fc8eb0",
+        "marca": "Scott",
+        "modelo": "Speedster 20"
+    },
+    "citaId": null,
+    "fechaRecepcion": "2026-11-23T16:34:43.04",
+    "fechaEstimadaEntrega": "2026-12-26T16:00:00",
+    "coordinadorId": "6b03b5f161db348cba15bdd2",
+    "tecnicosAsignados": [
+        "6b03b55361db348cba15bdd1"
+    ],
+    "estado": "lista_entrega",
+    "recepcion": {
+        "problemaReportado": "Desajuste en cambios traseros y ruido al pedalear con fuerza",
+        "condicionesObservadas": "Cadena con desgaste visible y pastillas de freno al 30%",
+        "accesorios": [
+            "Portacaramañola",
+            "Luz trasera"
+        ],
+        "fotografias": [
+            {
+                "nombreArchivo": "ingreso_transmision.jpg",
+                "ubicacion": "/uploads/ordenes/2026/11/ingreso_transmision.jpg",
+                "descripcion": "Estado de la transmisión al ingreso"
+            }
+        ]
+    },
+    "hallazgos": [
+        {
+            "tecnicoId": "6b03b55361db348cba15bdd1",
+            "componente": "Transmisión trasera y cadena",
+            "condicion": "Cadena elongada y tensor descalibrado",
+            "descripcion": "Al pedalear con fuerza la cadena salta entre piñones y genera ruido por desgaste excesivo",
+            "prioridad": "alta",
+            "observaciones": "Las pastillas de freno también presentan desgaste del 70%",
+            "accionesRecomendadas": "Reemplazo de cadena, cambio de pastillas de freno y calibración de tensor trasero",
+            "evidencias": [
+                {
+                    "nombreArchivo": "desgaste_cadena_transmision.jpg",
+                    "ubicacion": "/uploads/diagnosticos/desgaste_cadena_transmision.jpg",
+                    "descripcion": "Medición de elongación de cadena superior al límite recomendado"
+                }
+            ]
+        }
+    ],
+    "historialEstados": [
+        {
+            "estado": "recibida",
+            "fecha": "2026-11-23T16:34:43.04",
+            "usuarioId": "6b03b5f161db348cba15bdd2",
+            "observacion": "Orden creada al recibir la bicicleta"
+        },
+        {
+            "estado": "en_diagnostico",
+            "fecha": "2026-11-23T16:39:22.347",
+            "usuarioId": "6b03b55361db348cba15bdd1",
+            "observacion": "Técnico inicia revisión de la transmisión, cambios traseros y desgaste de cadena y frenos"
+        },
+        {
+            "estado": "pendiente_autorizacion",
+            "fecha": "2026-11-23T16:47:09.566",
+            "usuarioId": "6b03b5f161db348cba15bdd2",
+            "observacion": "Diagnóstico completado. Se envía presupuesto al cliente para autorizar cambio de cadena, pastillas de freno y ajuste de transmisión"
+        },
+        {
+            "estado": "en_ejecucion",
+            "fecha": "2026-11-23T16:47:25.483",
+            "usuarioId": "6b03b55361db348cba15bdd1",
+            "observacion": "Cliente autorizó los trabajos. Técnico inicia reemplazo de cadena, pastillas de freno y calibración de cambios traseros"
+        },
+        {
+            "estado": "lista_entrega",
+            "fecha": "2026-11-24T01:39:18.0926979",
+            "usuarioId": "6b03b55361db348cba15bdd1",
+            "observacion": "Realizar revisiones periódicas a la cadena y a los pedales"
+        }
+    ],
+    "revisionEntrega": {
+        "fecha": "2026-11-24T01:39:18.0926979",
+        "puntosVerificados": [
+            {
+                "punto": "Cadena nueva",
+                "resultado": "cumple"
+            },
+            {
+                "punto": "Cambio de pedales",
+                "resultado": "cumple"
+            }
+        ],
+        "aprobada": true,
+        "recomendaciones": "Realizar revisiones periódicas a la cadena y a los pedales"
+    },
+    "entrega": null
+}
+```
+
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/4bcc77b9-cb60-4673-b575-e281616b1981" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/6efeb43b-597c-474d-b0ef-c1950b02b251" />
+
+**Estado:** ✅
+
+### Prueba 8: Intentar registrar entrega sin confirmación de recepción del cliente (`confirmacionRecepcionCliente: false`)
+**Qué valida:** que el cierre de la entrega exija explícitamente la confirmación afirmativa de recepción por parte del cliente.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/entrega`
+**Body:**
+```json
+{
+  "usuarioId": "6b03b5f161db348cba15bdd2",
+  "confirmacionRecepcionCliente": false
+}
+```
+**Resultado esperado:** 400 Bad Request indicando que se requiere la confirmación de recepción del cliente para completar la entrega.
+**Resultado obtenido:** 400 Bad Request.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/1392c569-7106-4e4f-9b99-460726d26639" />
+
+**Estado:** ✅
+
+### Prueba 9: Registrar entrega final exitosa (`entregada`)
+**Qué valida:** el cierre formal de la orden de servicio en estado `lista_entrega` por parte del coordinador con confirmación del cliente, poblando el subdocumento `entrega` con la fecha actual y pasando la orden a estado `entregada`.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/entrega`
+**Body:**
+```json
+{
+  "usuarioId": "6b03b5f161db348cba15bdd2",
+  "confirmacionRecepcionCliente": true
+}
+```
+**Resultado esperado:** 200 OK con `entrega.confirmacionRecepcionCliente: true`, `entrega.fecha` generada, `estado: "entregada"` y registro final en `historialEstados`.
+**Resultado obtenido:** 200 OK.
+```json
+{
+    "id": "6b04b173b3bb99279ed86344",
+    "clienteId": "6b03c21296da86b910fc8ead",
+    "bicicleta": {
+        "bicicletaId": "6b03c26196da86b910fc8eb0",
+        "marca": "Scott",
+        "modelo": "Speedster 20"
+    },
+    "citaId": null,
+    "fechaRecepcion": "2026-11-23T16:34:43.04",
+    "fechaEstimadaEntrega": "2026-12-26T16:00:00",
+    "coordinadorId": "6b03b5f161db348cba15bdd2",
+    "tecnicosAsignados": [
+        "6b03b55361db348cba15bdd1"
+    ],
+    "estado": "entregada",
+    "recepcion": {
+        "problemaReportado": "Desajuste en cambios traseros y ruido al pedalear con fuerza",
+        "condicionesObservadas": "Cadena con desgaste visible y pastillas de freno al 30%",
+        "accesorios": [
+            "Portacaramañola",
+            "Luz trasera"
+        ],
+        "fotografias": [
+            {
+                "nombreArchivo": "ingreso_transmision.jpg",
+                "ubicacion": "/uploads/ordenes/2026/11/ingreso_transmision.jpg",
+                "descripcion": "Estado de la transmisión al ingreso"
+            }
+        ]
+    },
+    "hallazgos": [
+        {
+            "tecnicoId": "6b03b55361db348cba15bdd1",
+            "componente": "Transmisión trasera y cadena",
+            "condicion": "Cadena elongada y tensor descalibrado",
+            "descripcion": "Al pedalear con fuerza la cadena salta entre piñones y genera ruido por desgaste excesivo",
+            "prioridad": "alta",
+            "observaciones": "Las pastillas de freno también presentan desgaste del 70%",
+            "accionesRecomendadas": "Reemplazo de cadena, cambio de pastillas de freno y calibración de tensor trasero",
+            "evidencias": [
+                {
+                    "nombreArchivo": "desgaste_cadena_transmision.jpg",
+                    "ubicacion": "/uploads/diagnosticos/desgaste_cadena_transmision.jpg",
+                    "descripcion": "Medición de elongación de cadena superior al límite recomendado"
+                }
+            ]
+        }
+    ],
+    "historialEstados": [
+        {
+            "estado": "recibida",
+            "fecha": "2026-11-23T16:34:43.04",
+            "usuarioId": "6b03b5f161db348cba15bdd2",
+            "observacion": "Orden creada al recibir la bicicleta"
+        },
+        {
+            "estado": "en_diagnostico",
+            "fecha": "2026-11-23T16:39:22.347",
+            "usuarioId": "6b03b55361db348cba15bdd1",
+            "observacion": "Técnico inicia revisión de la transmisión, cambios traseros y desgaste de cadena y frenos"
+        },
+        {
+            "estado": "pendiente_autorizacion",
+            "fecha": "2026-11-23T16:47:09.566",
+            "usuarioId": "6b03b5f161db348cba15bdd2",
+            "observacion": "Diagnóstico completado. Se envía presupuesto al cliente para autorizar cambio de cadena, pastillas de freno y ajuste de transmisión"
+        },
+        {
+            "estado": "en_ejecucion",
+            "fecha": "2026-11-23T16:47:25.483",
+            "usuarioId": "6b03b55361db348cba15bdd1",
+            "observacion": "Cliente autorizó los trabajos. Técnico inicia reemplazo de cadena, pastillas de freno y calibración de cambios traseros"
+        },
+        {
+            "estado": "lista_entrega",
+            "fecha": "2026-11-24T01:39:18.092",
+            "usuarioId": "6b03b55361db348cba15bdd1",
+            "observacion": "Realizar revisiones periódicas a la cadena y a los pedales"
+        },
+        {
+            "estado": "entregada",
+            "fecha": "2026-11-24T01:49:37.3147778",
+            "usuarioId": "6b03b5f161db348cba15bdd2",
+            "observacion": "Bicicleta entregada al cliente"
+        }
+    ],
+    "revisionEntrega": {
+        "fecha": "2026-11-24T01:39:18.092",
+        "puntosVerificados": [
+            {
+                "punto": "Cadena nueva",
+                "resultado": "cumple"
+            },
+            {
+                "punto": "Cambio de pedales",
+                "resultado": "cumple"
+            }
+        ],
+        "aprobada": true,
+        "recomendaciones": "Realizar revisiones periódicas a la cadena y a los pedales"
+    },
+    "entrega": {
+        "fecha": "2026-11-24T01:49:37.3147778",
+        "confirmacionRecepcionCliente": true
+    }
+}
+```
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/6a1bbffc-3b96-41d3-bb08-eb254360614a" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/df801f36-21cb-4852-aa02-46e0ddc0aac6" />
+
+**Estado:** ✅
+
+### Prueba 10: Intentar entregar nuevamente una orden que ya está en estado `entregada`
+**Qué valida:** que una orden ya entregada no pueda volver a procesarse en el flujo de entrega.
+**Petición:** PUT `http://localhost:8080/UAO/apirest/ordenes/6b04b173b3bb99279ed86344/entrega` 
+**Body:**
+```json
+{
+  "usuarioId": "6b03b5f161db348cba15bdd2",
+  "confirmacionRecepcionCliente": false
+}
+```
+**Resultado esperado:** 409 Conflict indicando que solo se puede registrar la entrega cuando la orden está en estado `'lista_entrega'`.
+**Resultado obtenido:** 409 Conflict.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/fa7f7126-bcbf-4ecf-9d4c-55dda5dbc80e" />
+
+**Estado:** ✅
 
 ### Pruebas de manejo de excepciones: 
 
