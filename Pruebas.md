@@ -2832,6 +2832,201 @@
 
 **Estado:** ✅
 
+## Pruebas Funcionales — Parte 1 (Revisión y Entrega) y Parte 2 (Garantías y Valoración)
+
+### Prueba 1: Asociar garantía de servicio al finalizar la ejecución de un trabajo
+**Qué valida:** Verifica que al registrar o actualizar la ejecución de un trabajo autorizado en estado `finalizado` (mientras la orden sigue en `en_ejecucion`), el sistema asocie correctamente el subdocumento `garantia` con su duración en días, fecha de inicio automática, condiciones y exclusiones[cite: 18, 21, 24].
+
+**Petición:** `PUT http://localhost:8080/UAO/apirest/trabajosOrden/{{trabajoId}}/ejecucion`[cite: 23]
+
+**Body:**
+```json
+{
+  "tecnicoId": "{{tecnicoId}}",
+  "fechaInicio": "2026-11-24T09:00:00",
+  "fechaFinalizacion": "2026-11-24T10:30:00",
+  "estado": "finalizado",
+  "descripcionRealizada": "Cadena Shimano 12v instalada y cambios calibrados",
+  "repuestosUtilizados": [
+    {
+      "repuestoId": "{{repuestoId}}",
+      "cantidad": 1
+    }
+  ],
+  "garantia": {
+    "duracion": 30,
+    "condiciones": "Cubre desajustes de indexado o defectos de montaje en la transmisión",
+    "exclusiones": "No cubre desgaste normal, golpes por caída ni falta de lubricación"
+  }
+}
+```
+**Resultado esperado:** Código HTTP `200 OK`[cite: 23]. El objeto `TrabajoOrdenResponseDTO` retorna `ejecucion.estado` en `"finalizado"` y el objeto `garantia` poblado con `duracion: 30`, `fechaInicio` igual a `fechaFinalizacion` (`2026-11-24T10:30:00`), `condiciones` y `exclusiones`[cite: 24].
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/7bfc8c6f-f641-4dbb-b6e9-02e93d5b96df" />
+
+
+**Estado:** ✅
+
+### Prueba 2: Registrar revisión de entrega aprobada
+**Qué valida:** Verifica que un técnico asignado o coordinador pueda registrar los puntos verificados (`cumple` o `no_cumple`) al finalizar todos los trabajos autorizados de una orden en `en_ejecucion`, cambiando automáticamente el estado de la orden a `lista_entrega` y dejando trazabilidad en `historialEstados`[cite: 3, 10, 17].
+
+**Petición:** `PUT http://localhost:8080/UAO/apirest/ordenes/{{ordenId}}/revisionEntrega`[cite: 2]
+
+**Body:**
+```json
+{
+  "usuarioId": "{{tecnicoId}}",
+  "puntosVerificados": [
+    {
+      "punto": "Sincronización de cambios en los 12 piñones",
+      "resultado": "cumple"
+    },
+    {
+      "punto": "Presión y purga de freno hidráulico trasero",
+      "resultado": "cumple"
+    }
+  ],
+  "aprobada": true,
+  "recomendaciones": "Lubricar cadena cada 150 km en seco y revisar presión de llantas"
+}
+```
+**Resultado esperado:** Código HTTP `200 OK`[cite: 2]. La orden cambia su campo `estado` a `"lista_entrega"`, incluye el objeto `revisionEntrega` con `aprobada: true` y registra el nuevo evento en `historialEstados`[cite: 7, 10].
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/4d455c6d-81fc-41b2-bd18-0e9767fc7269" />
+
+**Estado:** ✅
+
+### Prueba 3: Registrar entrega final de la bicicleta al cliente
+**Qué valida:** Verifica que únicamente un usuario con rol `coordinador` pueda registrar la entrega física de una orden en estado `lista_entrega` con confirmación de recepción del cliente (`true`), cerrando el ciclo de la orden en estado `entregada`[cite: 6, 11, 18].
+
+**Petición:** `PUT http://localhost:8080/UAO/apirest/ordenes/{{ordenId}}/entrega`[cite: 3]
+
+**Body:**
+```json
+{
+  "usuarioId": "{{coordinadorId}}",
+  "confirmacionRecepcionCliente": true
+}
+```
+**Resultado esperado:** Código HTTP `200 OK`[cite: 3]. La orden actualiza su `estado` a `"entregada"`, almacena el subdocumento `entrega` con fecha actual y `confirmacionRecepcionCliente: true`, y agrega el cierre en `historialEstados`[cite: 8, 11].
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/ef4c82fa-0c8f-4eea-a5d4-104699cd80db" />
+
+
+**Estado:** ✅
+
+### Prueba 4: Registrar valoración del servicio por parte del cliente
+**Qué valida:** Verifica que el cliente propietario de una orden en estado `entregada` pueda calificar el servicio recibido (escala de 1 a 5) junto con comentarios y sugerencias[cite: 18].
+
+**Petición:** `PUT http://localhost:8080/UAO/apirest/ordenes/{{ordenId}}/valoracion`
+
+**Body:**
+```json
+{
+  "usuarioId": "{{clienteId}}",
+  "calificacion": 5,
+  "comentarios": "Excelente atención y entrega puntual, la transmisión quedó muy suave",
+  "sugerencias": "Enviar recordatorio por WhatsApp para el próximo mantenimiento preventivo"
+}
+```
+**Resultado esperado:** Código HTTP `200 OK`. La respuesta incluye el objeto `valoracionServicio` con `calificacion: 5`, `comentarios`, `sugerencias` y la `fecha` de registro.
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/8714dfa2-da21-4dbc-a879-d06b8b417992" />
+
+
+**Estado:** ✅
+
+### Prueba 5: Validar restricción de única valoración por orden y cliente
+**Qué valida:** Verifica la regla de negocio que impide registrar más de una valoración sobre una misma orden de servicio ya calificada[cite: 18].
+
+**Petición:** `PUT http://localhost:8080/UAO/apirest/ordenes/{{ordenId}}/valoracion`
+
+**Body:**
+```json
+{
+  "usuarioId": "{{clienteId}}",
+  "calificacion": 4,
+  "comentarios": "Intento de segunda valoración sobre la misma orden",
+  "sugerencias": "Ninguna"
+}
+```
+**Resultado esperado:** Código HTTP `409 Conflict` con el mensaje `"Esta orden de servicio ya cuenta con una valoración registrada"`.
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/8c08141d-356d-4113-9a88-c7b2bc2048e8" />
+
+
+**Estado:** ✅
+
+### Prueba 6: Registrar solicitud de garantía vinculada a un trabajo finalizado
+**Qué valida:** Verifica que se pueda crear una reclamación de garantía asociada a un `trabajoId` finalizado cuya garantía se encuentre vigente, adjuntando la descripción de la falla y sus evidencias[cite: 14, 18].
+
+**Petición:** `POST http://localhost:8080/UAO/apirest/solicitudesGarantia/`[cite: 12]
+
+**Body:**
+```json
+{
+  "trabajoId": "{{trabajoId}}",
+  "descripcion": "Se escucha un leve roce en el piñón 11 al pedalear con fuerza",
+  "evidencias": [
+    {
+      "nombreArchivo": "roce_cadena.mp4",
+      "descripcion": "Video corto mostrando el ruido en el piñón pequeño",
+      "ubicacion": "/uploads/garantias/2026/11/roce_cadena.mp4"
+    }
+  ]
+}
+```
+**Resultado esperado:** Código HTTP `201 Created`[cite: 12]. Retorna la solicitud creada con su `id` (guardar como `{{solicitudId}}`), `estado: "registrada"`, `fecha` automática y la lista de `evidencias`[cite: 13].
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/df041843-bfca-4bce-9a5f-9c6bd67005cc" />
+
+
+**Estado:** ✅
+
+### Prueba 7: Consultar solicitudes de garantía por trabajo
+**Qué valida:** Verifica que el sistema permita consultar el historial de reclamaciones de garantía vinculadas a un trabajo específico sin alterar la información del trabajo original[cite: 12, 18].
+
+**Petición:** `GET http://localhost:8080/UAO/apirest/solicitudesGarantia/?trabajoId={{trabajoId}}`[cite: 12]
+
+**Body:**
+```json
+{}
+```
+**Resultado esperado:** Código HTTP `200 OK`[cite: 12]. Retorna un arreglo JSON con las solicitudes registradas para `{{trabajoId}}`[cite: 12, 13].
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/4a916177-b0f5-4ba0-8588-229ae4305b16" />
+
+
+**Estado:** ✅
+
+### Prueba 8: Resolver solicitud de garantía
+**Qué valida:** Verifica que el taller/coordinador pueda documentar la resolución de una solicitud de garantía, indicando si procede (`true`) y la solución aplicada, pasando su estado a `resuelta`[cite: 12, 15, 18].
+
+**Petición:** `PUT http://localhost:8080/UAO/apirest/solicitudesGarantia/{{solicitudId}}/resolucion`[cite: 12]
+
+**Body:**
+```json
+{
+  "estado": "resuelta",
+  "procede": true,
+  "solucionAplicada": "Se recalibró el tornillo de tensión B-tension y se ajustó la guaya del tensor trasero sin costo"
+}
+```
+**Resultado esperado:** Código HTTP `200 OK`[cite: 12]. Retorna el documento actualizado con `estado: "resuelta"`, `procede: true` y `solucionAplicada` registrada[cite: 13].
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/be0bd260-0ab5-436e-9c45-0a7ba2878804" />
+
+
+**Estado:** ✅
+
 ### Pruebas de manejo de excepciones: 
 
 ### Prueba 1 : Recurso no encontrado
