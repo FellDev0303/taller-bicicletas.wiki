@@ -129,7 +129,7 @@ A continuación se presenta 1 ejemplo para crear un documento en cada colección
     }
     ```
 
-### 7. Colección Trabajo Ordenes
+### 7. Colección Trabajo Órdenes
 *   **Método:** POST 
 *   **Ruta:** `http://localhost:8080/UAO/apirest/trabajosOrden/`
 *   **Cuerpo (JSON):**
