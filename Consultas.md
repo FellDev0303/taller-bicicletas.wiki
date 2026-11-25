@@ -847,7 +847,7 @@ Esta consulta cruza cada solicitud de garantía con su respectivo documento en t
   }
 ]
 ```
-### Consultas de la colección Estadísticas:
+### Estadísticas:
 
 * Las consultas correspondientes a las estadísticas y reportes del sistema (servicios más solicitados, órdenes por estado, tiempos de atención y valoraciones del servicio) ya fueron implementadas mediante pipelines de agregación (Aggregation con MongoTemplate) en la capa de servicios del backend y validadas directamente a través de sus endpoints REST en Postman (GET /UAO/apirest/estadisticas/...). Por este motivo, no se duplican en este apartado de consultas directas sobre consola de MongoDB, ya que su ejecución, lógica de pipeline y evidencias de respuesta se encuentran documentadas en la sección de pruebas de la API.
 
