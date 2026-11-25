@@ -186,3 +186,36 @@ A continuación se presenta 1 ejemplo para crear un documento en cada colección
       "confirmacionRecepcionCliente": true
     }
     ```
+
+### Colección: Garantías y Valoración
+Colección: Solicitudes de Garantía (Crear solicitud) | Órdenes de Servicio — Valoración del Servicio
+-   **Método:** POST
+-   **Ruta:** `{{baseUrl}}/solicitudesGarantia/`
+-   **Cuerpo (JSON):**
+    ```json
+    {
+      "trabajoId": "6b0520a42a64ae191bf140c1",
+      "descripcion": "Se escucha un leve roce en el piñón 11 al pedalear con fuerza",
+      "evidencias": [
+        {
+          "nombreArchivo": "roce_cadena.mp4",
+          "ubicacion": "/uploads/garantias/2026/11/roce_cadena.mp4",
+          "descripcion": "Video corto mostrando el ruido en el piñón pequeño"
+        }
+      ]
+    }
+    ```
+
+---
+
+-   **Método:** PUT
+-   **Ruta:** `{{baseUrl}}/ordenes/6b051d862a64ae191bf140bf/valoracion`
+-   **Cuerpo (JSON):**
+    ```json
+    {
+      "usuarioId": "6b03a6a061db348cba15bdce",
+      "calificacion": 5,
+      "comentarios": "Excelente atención y entrega puntual, la transmisión quedó muy suave",
+      "sugerencias": "Enviar recordatorio por WhatsApp para el próximo mantenimiento preventivo"
+    }
+    ```
