@@ -153,4 +153,37 @@ A continuación se presenta 1 ejemplo para crear un documento en cada colección
 }
 ```
 
-### 8. Colección Revision Entrega y Entrega:
+### 8. Colección: Órdenes de Servicio — Revisión de Entrega y Entrega
+-   **Método:** PUT
+-   **Ruta:** `{{baseUrl}}/ordenes/6b051d862a64ae191bf140bf/revisionEntrega`
+-   **Cuerpo (JSON):**
+    ```json
+    {
+      "usuarioId": "6b04de37974f7a5443c13e1b",
+      "puntosVerificados": [
+        {
+          "punto": "Sincronización de cambios en los 12 piñones",
+          "resultado": "cumple"
+        },
+        {
+          "punto": "Presión y purga de freno hidráulico trasero",
+          "resultado": "cumple"
+        }
+      ],
+      "aprobada": true,
+      "recomendaciones": "Lubricar cadena cada 150 km en seco y revisar presión de llantas"
+    }
+    ```
+
+---
+
+-   **Método:** PUT
+-   **Ruta:** `{{baseUrl}}/ordenes/6b051d862a64ae191bf140bf/entrega`
+-   **Cuerpo (JSON):**
+    ```json
+    {
+      "usuarioId": "6b03b5f161db348cba15bdd2",
+      "confirmacionRecepcionCliente": true
+    }
+    ```
+````
