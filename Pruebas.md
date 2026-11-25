@@ -3027,6 +3027,50 @@
 
 **Estado:** ✅
 
+
+### Pruebas de estadísticas:
+
+### Prueba 1: Consultar ranking de servicios más solicitados
+**Qué valida:** que la agregación agrupe los trabajos asociados a servicios del catálogo, cuente tanto el total de solicitudes como los autorizados, y los ordene de mayor a menor demanda.
+**Petición:** GET `http://localhost:8080/UAO/apirest/estadisticas/serviciosMasSolicitados`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK con el arreglo de servicios ordenado descendentemente por cantidadSolicitudes, incluyendo servicioId, nombreServicio y cantidadAutorizados, en este caso solo se muestran 2 de los 4 servicios que hay en la base de datos ya que son los únicos que se han pedido hasta el momento.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/9b6b67fd-f50b-4f03-a27e-97597bca9b4d" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/15c5c9ba-af51-4aa3-8cfd-436265f59dad" />
+
+**Estado:** ✅
+
+### Prueba 2: Consultar conteo de órdenes agrupadas por estado
+**Qué valida:** que la agregación agrupe todas las órdenes de servicio según su `estado` actual y las ordene descendentemente por cantidad.
+**Petición:** GET `http://localhost:8080/UAO/apirest/estadisticas/ordenesPorEstado`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK con el listado de estados (`entregada`, `en_ejecucion`, `recibida`, etc.) y su respectivo conteo (`cantidad`).
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/2403fa25-0290-41e4-bc18-1d2ddf328549" />
+
+**Estado:** ✅
+
+### Prueba 3: Consultar métricas de tiempos de atención
+**Qué valida:** que la agregación calcule correctamente la diferencia de tiempo entre `fechaRecepcion` y `entrega.fecha` en las órdenes en estado `entregada`, obteniendo total, promedio en horas y días, mínimo y máximo.
+**Petición:** GET `http://localhost:8080/UAO/apirest/estadisticas/tiemposAtencion`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK con el objeto JSON conteniendo `totalOrdenesEntregadas`, `promedioHorasAtencion`, `promedioDiasAtencion`, `minimoHorasAtencion` y `maximoHorasAtencion`.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/757709cd-3d9c-4c3b-b71e-ed03f6fb05c5" />
+
+**Estado:** ✅
+
+### Prueba 4: Consultar resumen y distribución de valoraciones
+**Qué valida:** que la agregación procese las calificaciones registradas en `valoracionServicio` sobre las órdenes entregadas, calculando el total, promedio, calificación mínima, máxima y el desglose por estrellas (de 5 a 1).
+**Petición:** GET `http://localhost:8080/UAO/apirest/estadisticas/valoraciones`
+**Body:** No aplica.
+**Resultado esperado:** 200 OK con el objeto JSON conteniendo `totalValoraciones`, `promedioCalificacion`, `calificacionMinima`, `calificacionMaxima` y el arreglo `distribucion`.
+**Resultado obtenido:** 200 OK.
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/4a858bb0-0cef-4e64-ab7a-3ff3f5ff2c77" />
+
+**Estado:** ✅
+
 ### Pruebas de manejo de excepciones: 
 
 ### Prueba 1 : Recurso no encontrado
