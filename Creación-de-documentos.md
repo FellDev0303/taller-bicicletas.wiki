@@ -219,3 +219,6 @@ Solicitudes de Garantía (Crear solicitud) | Órdenes de Servicio — Valoració
       "sugerencias": "Enviar recordatorio por WhatsApp para el próximo mantenimiento preventivo"
     }
     ```
+
+### Manejo de excepciones
+* Este apartado no aplica para la creación de documentos, ya que el manejo global de excepciones se encarga de estandarizar las respuestas de error HTTP (`400`, `404`, `409`, `500`) y no registra ni modifica documentos en la base de datos.
