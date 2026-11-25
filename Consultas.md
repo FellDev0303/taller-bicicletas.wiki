@@ -566,3 +566,182 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
 ]
 ```
 ### Consultas de la coleccion Revisión de entrega y entrega:
+1.  En ordenesServicio: Estado de revisiones de entrega, aprobación y entregas confirmadas
+Esta consulta agrupa las órdenes que ya tienen revisionEntrega o entrega, muestra cuántas revisiones fueron aprobadas vs. rechazadas, cuántas se entregaron con confirmación del cliente (confirmacionRecepcionCliente: true) y el tiempo promedio en horas desde la revisión de entrega hasta la entrega final.
+
+[
+  {
+    $match: {
+      $or: [
+        {
+          revisionEntrega: {
+            $ne: null
+          }
+        },
+        {
+          entrega: {
+            $ne: null
+          }
+        }
+      ]
+    }
+  },
+  {
+    $addFields: {
+      horasRevisionAEntrega: {
+        $cond: {
+          if: {
+            $and: [
+              {
+                $ne: [
+                  "$revisionEntrega.fecha",
+                  null
+                ]
+              },
+              {
+                $ne: ["$entrega.fecha", null]
+              }
+            ]
+          },
+          then: {
+            $divide: [
+              {
+                $subtract: [
+                  "$entrega.fecha",
+                  "$revisionEntrega.fecha"
+                ]
+              },
+              3600000
+            ]
+          },
+          else: null
+        }
+      }
+    }
+  },
+  {
+    $group: {
+      _id: "$revisionEntrega.aprobada",
+      totalOrdenes: {
+        $sum: 1
+      },
+      entregasConfirmadas: {
+        $sum: {
+          $cond: [
+            {
+              $eq: [
+                "$entrega.confirmacionRecepcionCliente",
+                true
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      },
+      promedioHorasRevisionAEntrega: {
+        $avg: "$horasRevisionAEntrega"
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      revisionAprobada: "$_id",
+      totalOrdenes: 1,
+      entregasConfirmadas: 1,
+      promedioHorasRevisionAEntrega: {
+        $cond: [
+          {
+            $ne: [
+              "$promedioHorasRevisionAEntrega",
+              null
+            ]
+          },
+          {
+            $round: [
+              "$promedioHorasRevisionAEntrega",
+              2
+            ]
+          },
+          null
+        ]
+      }
+    }
+  },
+  {
+    $sort: {
+      totalOrdenes: -1
+    }
+  }
+]
+
+2. En ordenesServicio: Cumplimiento de puntos verificados en revisionEntrega
+Esta consulta desarma los puntosVerificados de cada revisionEntrega para contabilizar cuántas veces cada punto de control quedó en "cumple" frente a "no_cumple".
+
+[
+  {
+    $match: {
+      "revisionEntrega.puntosVerificados.0": {
+        $exists: true
+      }
+    }
+  },
+  {
+    $unwind: {
+      path: "$revisionEntrega.puntosVerificados"
+    }
+  },
+  {
+    $group: {
+      _id: "$revisionEntrega.puntosVerificados.punto",
+      totalVerificaciones: {
+        $sum: 1
+      },
+      vecesCumple: {
+        $sum: {
+          $cond: [
+            {
+              $eq: [
+                "$revisionEntrega.puntosVerificados.resultado",
+                "cumple"
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      },
+      vecesNoCumple: {
+        $sum: {
+          $cond: [
+            {
+              $eq: [
+                "$revisionEntrega.puntosVerificados.resultado",
+                "no_cumple"
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      puntoVerificado: "$_id",
+      totalVerificaciones: 1,
+      vecesCumple: 1,
+      vecesNoCumple: 1
+    }
+  },
+  {
+    $sort: {
+      totalVerificaciones: -1
+    }
+  }
+]
+
+
