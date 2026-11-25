@@ -186,4 +186,3 @@ A continuación se presenta 1 ejemplo para crear un documento en cada colección
       "confirmacionRecepcionCliente": true
     }
     ```
-````
