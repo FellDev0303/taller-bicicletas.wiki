@@ -569,6 +569,7 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
 1.  En ordenesServicio: Estado de revisiones de entrega, aprobación y entregas confirmadas
 Esta consulta agrupa las órdenes que ya tienen revisionEntrega o entrega, muestra cuántas revisiones fueron aprobadas vs. rechazadas, cuántas se entregaron con confirmación del cliente (confirmacionRecepcionCliente: true) y el tiempo promedio en horas desde la revisión de entrega hasta la entrega final.
 
+```json
 [
   {
     $match: {
@@ -675,10 +676,11 @@ Esta consulta agrupa las órdenes que ya tienen revisionEntrega o entrega, muest
     }
   }
 ]
+```
 
 2. En ordenesServicio: Cumplimiento de puntos verificados en revisionEntrega
 Esta consulta desarma los puntosVerificados de cada revisionEntrega para contabilizar cuántas veces cada punto de control quedó en "cumple" frente a "no_cumple".
-
+```json
 [
   {
     $match: {
@@ -743,5 +745,8 @@ Esta consulta desarma los puntosVerificados de cada revisionEntrega para contabi
     }
   }
 ]
+```
+
+### Colección Garantías y Valoración:
 
 
