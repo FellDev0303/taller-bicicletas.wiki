@@ -747,6 +747,104 @@ Esta consulta desarma los puntosVerificados de cada revisionEntrega para contabi
 ]
 ```
 
-### Colección Garantías y Valoración:
+### Consultas de la colección Garantías y Valoración:
 
+1. Conteo de solicitudes por estado y procedencia (procede)
+Esta consulta agrupa las solicitudes de garantía según su estado (registrada, resuelta, etc.) y si procede (true, false o null), mostrando el total de casos por combinación y cuántas tienen solución registrada
+```json
+[
+  {
+    $group: {
+      _id: {
+        estado: "$estado",
+        procede: "$procede"
+      },
+      totalSolicitudes: {
+        $sum: 1
+      },
+      conSolucionRegistrada: {
+        $sum: {
+          $cond: [
+            {
+              $and: [
+                {
+                  $ne: ["$solucionAplicada", null]
+                },
+                {
+                  $ne: ["$solucionAplicada", ""]
+                }
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      estado: "$_id.estado",
+      procede: "$_id.procede",
+      totalSolicitudes: 1,
+      conSolucionRegistrada: 1
+    }
+  },
+  {
+    $sort: {
+      totalSolicitudes: -1
+    }
+  }
+]
+```
+
+2. Solicitudes de garantía con detalle del trabajo y garantía asociada
+Esta consulta cruza cada solicitud de garantía con su respectivo documento en trabajosOrden (usando trabajoId) para traer el componente intervenido, la garantía asociada (duracion, condiciones, exclusiones) y el total de evidencias adjuntas.
+
+```json
+[
+  {
+    $lookup: {
+      from: "trabajosOrden",
+      localField: "trabajoId",
+      foreignField: "_id",
+      as: "trabajoInfo"
+    }
+  },
+  {
+    $unwind: {
+      path: "$trabajoInfo",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      solicitudId: "$_id",
+      trabajoId: 1,
+      estado: 1,
+      procede: 1,
+      fecha: 1,
+      componenteTrabajo:
+        "$trabajoInfo.componente",
+      duracionGarantiaDias:
+        "$trabajoInfo.garantia.duracion",
+      condicionesGarantia:
+        "$trabajoInfo.garantia.condiciones",
+      cantidadEvidencias: {
+        $size: {
+          $ifNull: ["$evidencias", []]
+        }
+      },
+      solucionAplicada: 1
+    }
+  },
+  {
+    $sort: {
+      fecha: -1
+    }
+  }
+]
+```
 
