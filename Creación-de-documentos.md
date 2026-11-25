@@ -187,8 +187,8 @@ A continuación se presenta 1 ejemplo para crear un documento en cada colección
     }
     ```
 
-### Colección: Garantías y Valoración
-Colección: Solicitudes de Garantía (Crear solicitud) | Órdenes de Servicio — Valoración del Servicio
+### 9. Colección: Garantías y Valoración
+Solicitudes de Garantía (Crear solicitud) | Órdenes de Servicio — Valoración del Servicio
 -   **Método:** POST
 -   **Ruta:** `{{baseUrl}}/solicitudesGarantia/`
 -   **Cuerpo (JSON):**
