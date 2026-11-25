@@ -848,3 +848,6 @@ Esta consulta cruza cada solicitud de garantía con su respectivo documento en t
 ]
 ```
 
+### Manejo de excepciones
+* Este apartado no aplica para consultas de agregación, ya que el manejo global de excepciones controla respuestas de error HTTP (`400`, `404`, `409`, `500`) y no define pipelines ni consultas sobre las colecciones.
+
