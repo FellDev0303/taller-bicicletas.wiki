@@ -220,5 +220,8 @@ Solicitudes de Garantía (Crear solicitud) | Órdenes de Servicio — Valoració
     }
     ```
 
+### Estadísticas
+*Este apartado no aplica para la creación de documentos, ya que el módulo de estadísticas no cuenta con una colección propia, sino que calcula los reportes dinámicamente mediante agregaciones sobre ordenesServicio y trabajosOrden sin registrar ni modificar documentos en la base de datos.
+
 ### Manejo de excepciones
 * Este apartado no aplica para la creación de documentos, ya que el manejo global de excepciones se encarga de estandarizar las respuestas de error HTTP (`400`, `404`, `409`, `500`) y no registra ni modifica documentos en la base de datos.
