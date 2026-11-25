@@ -3227,3 +3227,58 @@ mensaje: "Falta el parámetro obligatorio 'ordenId'"
 
 
 **Estado:** ✅
+
+### Prueba 9: Consultar estadísticas de servicios más solicitados y autorizados
+**Qué valida:** Verifica que el endpoint `GET /UAO/apirest/estadisticas/serviciosMasSolicitados` agregue los trabajos en `trabajosOrden` con servicio de catálogo asociado, contabilizando el total de solicitudes (`cantidadSolicitudes`), los autorizados (`cantidadAutorizados`) y ordenando de mayor a menor demanda.
+
+**Petición:** `GET http://localhost:8080/UAO/apirest/estadisticas/serviciosMasSolicitados`
+
+**Body:** No aplica
+**Resultado esperado:** Código HTTP `200 OK`. Retorna un arreglo JSON con objetos que incluyen `servicioId`, `nombreServicio`, `cantidadSolicitudes` y `cantidadAutorizados`, ordenados de mayor a menor `cantidadSolicitudes`.
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/b3aaa150-9e08-4a52-aec3-82c64ffcee00" />
+
+**Estado:** ✅
+
+### Prueba 10: Consultar distribución de órdenes de servicio por estado
+**Qué valida:** Verifica que el endpoint `GET /UAO/apirest/estadisticas/ordenesPorEstado` agrupe las órdenes de `ordenesServicio` según su `estado` actual y retorne la cantidad de órdenes por cada estado, ordenada de mayor a menor.
+
+**Petición:** `GET http://localhost:8080/UAO/apirest/estadisticas/ordenesPorEstado`
+
+**Body:** No aplica
+**Resultado esperado:** Código HTTP `200 OK`. Retorna un arreglo JSON con pares `estado` y `cantidad` (por ejemplo `entregada`, `en_ejecucion`, `lista_entrega`, etc.) ordenados de mayor a menor cantidad.
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/b0d8763d-fcf5-42fc-964f-3cd7c924d981" />
+
+
+**Estado:** ✅
+
+### Prueba 11: Consultar tiempos promedio, mínimo y máximo de atención en órdenes entregadas
+**Qué valida:** Verifica que el endpoint `GET /UAO/apirest/estadisticas/tiemposAtencion` calcule sobre las órdenes en estado `entregada` (con `fechaRecepcion` y `entrega.fecha`) el total de órdenes entregadas, el promedio en horas y días, y los valores mínimo y máximo en horas.
+
+**Petición:** `GET http://localhost:8080/UAO/apirest/estadisticas/tiemposAtencion`
+
+**Body:** No aplica
+**Resultado esperado:** Código HTTP `200 OK`. Retorna el objeto con `totalOrdenesEntregadas`, `promedioHorasAtencion`, `promedioDiasAtencion`, `minimoHorasAtencion` y `maximoHorasAtencion` (o ceros si aún no hay órdenes entregadas con ambas fechas).
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/1574e920-1e4d-4d88-b1a1-b4130d889b3f" />
+
+
+**Estado:** ✅
+
+### Prueba 12: Consultar estadísticas y distribución de valoraciones del servicio
+**Qué valida:** Verifica que el endpoint `GET /UAO/apirest/estadisticas/valoraciones` consolide el resumen de calificaciones registradas en `valoracionServicio` (`totalValoraciones`, `promedioCalificacion`, `calificacionMinima`, `calificacionMaxima`) junto con la `distribucion` por puntaje.
+
+**Petición:** `GET http://localhost:8080/UAO/apirest/estadisticas/valoraciones`
+
+**Body:** No aplica
+**Resultado esperado:** Código HTTP `200 OK`. Retorna el objeto de estadísticas de valoraciones con el resumen general y la lista `distribucion` ordenada por `calificacion` descendente.
+
+**Resultado obtenido:** 
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/bbb918d2-ccc5-452d-ab99-65782144598b" />
+
+
+**Estado:** ✅
