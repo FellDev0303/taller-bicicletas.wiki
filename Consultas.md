@@ -1,6 +1,6 @@
 ### Consultas de la colección Usuarios:
 
-1. Conteo de usuarios por rol ($group + $sort)
+1. Conteo de usuarios por rol ($group +$sort)
 Sirve para saber rápidamente cuántos cliente, tecnico y coordinador hay registrados en el sistema.
 ```json
 [
@@ -19,8 +19,11 @@ Sirve para saber rápidamente cuántos cliente, tecnico y coordinador hay regist
   }
 ]
 ```
+# Resultado Obtenido : 
+<img width="507" height="443" alt="image" src="https://github.com/user-attachments/assets/614c8bab-0189-4f4e-9268-5fc0698b9437" />
 
-2. Directorio resumido de clientes ($match + $project)
+
+2. Directorio resumido de clientes ($match +$project)
 Sirve para filtrar únicamente a los usuarios con rol cliente y devolver solo los datos de contacto limpio (ocultando el _id o campos internos).
 ```json
 [
@@ -40,9 +43,12 @@ Sirve para filtrar únicamente a los usuarios con rol cliente y devolver solo lo
   }
 ]
 ```
-### Consultas de la coleccion Biciletas:
+# Resultados Obtenidos
+<img width="446" height="831" alt="image" src="https://github.com/user-attachments/assets/ddb56b5a-ce28-45de-abb1-6de770a273f3" />
 
-1.Conteo de bicicletas por tipo y marca ($group + $sort)
+### Consultas de la colección Biciletas:
+
+1.Conteo de bicicletas por tipo y marca ($group +$sort)
 Te permite ver rápidamente cuál es el tipo de bicicleta (urbana, ruta, montana, electrica) y la marca que más ingresa al taller.
 Agregamos un $project al final para sacar tipo y marca de _id y no dejar ningún objeto anidado.
 ```json
@@ -73,8 +79,11 @@ Agregamos un $project al final para sacar tipo y marca de _id y no dejar ningún
   }
 ]
 ```
+# Resultados Obtenidos: 
+<img width="355" height="837" alt="image" src="https://github.com/user-attachments/assets/746dd447-5cb6-413c-8d02-c91492a88888" />
 
-2.Bicicletas con su propietario ($lookup + $unwind + $project)
+
+2.Bicicletas con su propietario ($lookup + $unwind +$project)
 Cruza cada bicicleta con la colección usuarios usando el propietarioId para mostrar quién es el dueño sin tener que buscar el ID manualmente.
 Con $addFields convertimos el propietarioId (String) a ObjectId temporalmente, hacemos el cruce y proyectamos solo campos planos.
 ```json
@@ -113,6 +122,9 @@ Con $addFields convertimos el propietarioId (String) a ObjectId temporalmente, h
   }
 ]
 ```
+# Resultados Obtenidos:
+<img width="488" height="843" alt="image" src="https://github.com/user-attachments/assets/c58422de-0c82-46e6-8318-ce2299fe21f3" />
+
 
 
 ### Consultas de la colección Servicios: 
@@ -155,9 +167,12 @@ Agrupa los servicios por categoria, calcula cuántos hay, el precio promedio y l
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="396" height="572" alt="image" src="https://github.com/user-attachments/assets/10fc60ea-8a3e-49f6-b156-5236be9953d8" />
+
 
 2. Cantidad de tareas habituales por cada servicio
-Como tareasHabituales es un array dentro de cada servicio, usamos $size en un $project para devolver solo el número total de tareas sin traer el array de objetos.
+Como tareasHabituales es un array dentro de cada servicio, usamos $size en un$project para devolver solo el número total de tareas sin traer el array de objetos.
 ```json
 [
   {
@@ -180,6 +195,9 @@ Como tareasHabituales es un array dentro de cada servicio, usamos $size en un $p
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="724" height="696" alt="image" src="https://github.com/user-attachments/assets/45f9709b-0a05-4c4c-bc76-bf17873cbcb9" />
+
 
 ### Consultas de la colección Repuestos : 
 1. Estadísticas generales del catálogo de repuestos
@@ -216,6 +234,9 @@ Calcula en un solo documento plano el total de repuestos registrados, el precio 
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="457" height="291" alt="image" src="https://github.com/user-attachments/assets/297d6299-f18a-4724-a5ab-323a51b145f1" />
+
 
 2.Repuestos ordenados por precio con clasificación de gama
 Clasifica cada repuesto como "Económico" (menor a $50.000) o "Alto Valor" ($50.000 o más) usando $cond, devolviendo campos simples.
@@ -244,6 +265,9 @@ Clasifica cada repuesto como "Económico" (menor a $50.000) o "Alto Valor" ($50.
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="739" height="730" alt="image" src="https://github.com/user-attachments/assets/054bd23e-3d7e-4e9e-ac38-3717e2c7c219" />
+
 
 ### Consultas de la colección Citas:
 1. Conteo de citas por estado
@@ -272,6 +296,9 @@ Agrupa las citas según su estado actual (ej. pendiente, confirmada, cancelada) 
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="336" height="432" alt="image" src="https://github.com/user-attachments/assets/de4d02c4-4fd5-41a1-b349-a8458f2d0cfa" />
+
 
 2. Citas detalladas con nombre del cliente y bicicleta 
 Convierte clienteId y bicicletaId a ObjectId, cruza con usuarios y bicicletas, y aplana toda la información en campos simples.
@@ -329,6 +356,9 @@ Convierte clienteId y bicicletaId a ObjectId, cruza con usuarios y bicicletas, y
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="960" height="767" alt="image" src="https://github.com/user-attachments/assets/a8eaab2d-3dec-49d1-bf17-ab5bdf55fb8a" />
+
 
 ### Consultas de la colección Ordenes de servicio:
 
@@ -358,6 +388,9 @@ Muestra cuántas órdenes hay en cada fase del taller (recibida, en_diagnostico,
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="408" height="517" alt="image" src="https://github.com/user-attachments/assets/89a671be-439f-41fa-bcbb-993c51c0a5a3" />
+
 
 2. Resumen ejecutivo de órdenes 
 Extrae información clave de las órdenes cruzando el cliente y aplanando tanto el objeto embebido recepcion como los conteos de tecnicosAsignados y accesorios, sin devolver ningún array ni subdocumento.
@@ -406,10 +439,14 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="897" height="839" alt="image" src="https://github.com/user-attachments/assets/16a84df2-0501-4c74-9240-37526185da5d" />
+
 
 ### Consultas de la colección Trabajos Orden:
 
 1. Costo total real (mano de obra + repuestos aplicados) por orden
+Filtra los trabajos autorizados y finalizados, calcula el subtotal de repuestos aplicados mediante $reduce (multiplicando cantidad por precioUnitarioAplicado) y agrupa por ordenId para obtener el total de trabajos finalizados, la mano de obra, los repuestos y el costo general de cada orden de mayor a menor.
 ```json
 [
   {
@@ -473,8 +510,12 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="448" height="458" alt="image" src="https://github.com/user-attachments/assets/86461b49-12b4-4e64-aba9-e95c5f7c7eee" />
+
 
 2. Reporte de Costos Reales por Orden de Servicio
+Calcula los costos reales de mano de obra y repuestos de los trabajos autorizados y finalizados por orden, y cruza el resultado con la colección ordenesServicio mediante $lookup y$unwind para proyectar un reporte plano con la bicicleta, el estado de la orden y el desglose total de costos.
 ```json
 [
   {
@@ -565,6 +606,9 @@ Extrae información clave de las órdenes cruzando el cliente y aplanando tanto 
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="736" height="548" alt="image" src="https://github.com/user-attachments/assets/1a2c98a7-b932-4e23-9ca5-ca0bf17251d1" />
+
 ### Consultas de la coleccion Revisión de entrega y entrega:
 1.  En ordenesServicio: Estado de revisiones de entrega, aprobación y entregas confirmadas
 Esta consulta agrupa las órdenes que ya tienen revisionEntrega o entrega, muestra cuántas revisiones fueron aprobadas vs. rechazadas, cuántas se entregaron con confirmación del cliente (confirmacionRecepcionCliente: true) y el tiempo promedio en horas desde la revisión de entrega hasta la entrega final.
@@ -677,6 +721,9 @@ Esta consulta agrupa las órdenes que ya tienen revisionEntrega o entrega, muest
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="548" height="291" alt="image" src="https://github.com/user-attachments/assets/c2f525f6-771e-48ce-bbf2-816982150e53" />
+
 
 2. En ordenesServicio: Cumplimiento de puntos verificados en revisionEntrega
 Esta consulta desarma los puntosVerificados de cada revisionEntrega para contabilizar cuántas veces cada punto de control quedó en "cumple" frente a "no_cumple".
@@ -746,6 +793,9 @@ Esta consulta desarma los puntosVerificados de cada revisionEntrega para contabi
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="644" height="683" alt="image" src="https://github.com/user-attachments/assets/ba2eb4ed-575d-45e5-b967-9948ba505cd2" />
+
 
 ### Consultas de la colección Garantías y Valoración:
 
@@ -798,6 +848,9 @@ Esta consulta agrupa las solicitudes de garantía según su estado (registrada, 
   }
 ]
 ```
+# Resultados Obtenidos : 
+<img width="340" height="284" alt="image" src="https://github.com/user-attachments/assets/68af2f1b-24dc-4e45-8de8-26a9b2a9e489" />
+
 
 2. Solicitudes de garantía con detalle del trabajo y garantía asociada
 Esta consulta cruza cada solicitud de garantía con su respectivo documento en trabajosOrden (usando trabajoId) para traer el componente intervenido, la garantía asociada (duracion, condiciones, exclusiones) y el total de evidencias adjuntas.
@@ -847,11 +900,13 @@ Esta consulta cruza cada solicitud de garantía con su respectivo documento en t
   }
 ]
 ```
+# Resultados Obtenidos :
+<img width="1113" height="422" alt="image" src="https://github.com/user-attachments/assets/8916035f-d9aa-4e69-b101-751b4f60041f" />
+
 ### Estadísticas:
 
-* Las consultas correspondientes a las estadísticas y reportes del sistema (servicios más solicitados, órdenes por estado, tiempos de atención y valoraciones del servicio) ya fueron implementadas mediante pipelines de agregación (Aggregation con MongoTemplate) en la capa de servicios del backend y validadas directamente a través de sus endpoints REST en Postman (GET /UAO/apirest/estadisticas/...). Por este motivo, no se duplican en este apartado de consultas directas sobre consola de MongoDB, ya que su ejecución, lógica de pipeline y evidencias de respuesta se encuentran documentadas en la sección de pruebas de la API.
+- Las consultas correspondientes a las estadísticas y reportes del sistema (servicios más solicitados, órdenes por estado, tiempos de atención y valoraciones del servicio) ya fueron implementadas mediante pipelines de agregación (Aggregation con MongoTemplate) en la capa de servicios del backend y validadas directamente a través de sus endpoints REST en Postman (GET /UAO/apirest/estadisticas/...). Por este motivo, no se duplican en este apartado de consultas directas sobre consola de MongoDB, ya que su ejecución, lógica de pipeline y evidencias de respuesta se encuentran documentadas en la sección de pruebas de la API.
 
 
 ### Manejo de excepciones
-* Este apartado no aplica para consultas de agregación, ya que el manejo global de excepciones controla respuestas de error HTTP (`400`, `404`, `409`, `500`) y no define pipelines ni consultas sobre las colecciones.
-
+- Este apartado no aplica para consultas de agregación, ya que el manejo global de excepciones controla respuestas de error HTTP (`400`, `404`, `409`, `500`) y no define pipelines ni consultas sobre las colecciones.
