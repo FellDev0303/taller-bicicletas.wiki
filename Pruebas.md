@@ -2179,7 +2179,7 @@
 ```
 **Resultado esperado:** 409 Conflict indicando que la orden debe tener diagnóstico registrado antes de proponer trabajos.
 **Resultado obtenido:** 409 Conflict.
-<img width="987" height="547" alt="image" src="https://github.com/user-attachments/assets/247becfe-451d-4bd0-a287-dc6563aab807" />
+<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/247becfe-451d-4bd0-a287-dc6563aab807" />
 
 **Estado:** ✅
 
