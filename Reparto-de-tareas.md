@@ -21,8 +21,8 @@ El equipo está conformado por dos integrantes. Cada módulo del sistema se regi
 | [#6](https://github.com/FellDev0303/taller-bicicletas/issues/6) | Trabajos y autorización | Verónica Núñez | ✅ Cerrado |
 | [#7](https://github.com/FellDev0303/taller-bicicletas/issues/7) | Revisión de entrega y entrega | Verónica Núñez | ✅ Cerrado |
 | [#8](https://github.com/FellDev0303/taller-bicicletas/issues/8) | Garantías y valoración | José Alejandro Alzate | ✅ Cerrado |
-| [#9](https://github.com/FellDev0303/taller-bicicletas/issues/9) | Estadísticas | Verónica Núñez | 🔄 En curso |
-| [#10](https://github.com/FellDev0303/taller-bicicletas/issues/10) | Manejo de errores | José Alejandro Alzate | 🔄 En curso |
+| [#9](https://github.com/FellDev0303/taller-bicicletas/issues/9) | Estadísticas | Verónica Núñez | ✅ Cerrado  |
+| [#10](https://github.com/FellDev0303/taller-bicicletas/issues/10) | Manejo de errores | José Alejandro Alzate | ✅ Cerrado  |
 
 ## Detalle por integrante
 
