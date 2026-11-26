@@ -695,6 +695,76 @@ Calcula los costos reales de mano de obra y repuestos de los trabajos autorizado
 
 <img width="736" height="548" alt="Reporte de costos reales por orden de servicio" src="https://github.com/user-attachments/assets/1a2c98a7-b932-4e23-9ca5-ca0bf17251d1" />
 
+### 7.3 Tasa de aprobación y porcentaje de garantías por servicio del catálogo
+> **Complejidad:** Media-Alta
+
+De cada servicio del catálogo, ¿qué porcentaje autorizan los clientes y cuántos terminan generando una solicitud de garantía?Operadores clave: $match, $lookup (cruce con solicitudesGarantia), $group con $cond, $project con cálculo de porcentajes y prevención de división por cero.
+
+```json
+[
+  {
+    $match: {
+      "servicio.servicioId": { $ne: null }
+    }
+  },
+  {
+    $lookup: {
+      from: "solicitudesGarantia",
+      localField: "_id",
+      foreignField: "trabajoId",
+      as: "garantias"
+    }
+  },
+  {
+    $group: {
+      _id: {
+        servicioId: "$servicio.servicioId",
+        nombreServicio: "$servicio.nombre"
+      },
+      totalSolicitados: { $sum: 1 },
+      totalAutorizados: {
+        $sum: { $cond: [{ $eq: ["$autorizacion.decision", "autorizado"] }, 1, 0] }
+      },
+      totalRechazados: {
+        $sum: { $cond: [{ $eq: ["$autorizacion.decision", "rechazado"] }, 1, 0] }
+      },
+      totalConGarantia: {
+        $sum: { $cond: [{ $gt: [{ $size: "$garantias" }, 0] }, 1, 0] }
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      servicioId: { $toString: "$_id.servicioId" },
+      nombreServicio: "$_id.nombreServicio",
+      totalSolicitados: 1,
+      totalAutorizados: 1,
+      totalRechazados: 1,
+      totalConGarantia: 1,
+      porcentajeAutorizacion: {
+        $round: [{ $multiply: [{ $divide: ["$totalAutorizados", "$totalSolicitados"] }, 100] }, 2]
+      },
+      porcentajeGarantiaSobreAutorizados: {
+        $cond: [
+          { $eq: ["$totalAutorizados", 0] },
+          0,
+          { $round: [{ $multiply: [{ $divide: ["$totalConGarantia", "$totalAutorizados"] }, 100] }, 2] }
+        ]
+      }
+    }
+  },
+  {
+    $sort: { totalSolicitados: -1, porcentajeGarantiaSobreAutorizados: -1 }
+  }
+]
+
+```
+
+**Resultado obtenido:**
+
+<img width="801" height="595" alt="WhatsApp Image 2026-11-25 at 8 40 36 PM" src="https://github.com/user-attachments/assets/15b9687c-4a04-4fa2-87cd-7749ffd5c928" />
+
 ---
 
 ## 8. Revisión de entrega y entrega (`ordenesServicio`)
